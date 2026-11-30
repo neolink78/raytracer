@@ -47,8 +47,11 @@ Options considered:
 - **Test:** `tests/output/test_jpeg_saver.cpp` saves a small image, reads it back with
   `stb_image.h` (only the test defines `STB_IMAGE_IMPLEMENTATION`), checks the width, the height and
   three channels, and checks the colours **within a tolerance**, because JPEG does not give back
-  the exact bytes. The image is made of flat 8×8 blocks of one colour each, so that the expected
-  values are easy to compute by hand and the compression changes them very little.
+  the exact bytes. The image is made of flat 16×16 blocks of one colour each, and the test reads
+  the pixel at the centre of each block, so that the expected values are easy to compute by hand
+  and the compression changes them very little. The blocks are 16×16, not 8×8: at quality 90 or
+  less, stb_image_write stores colour at half resolution, so it compresses colour in 16×16 squares,
+  and an 8×8 block would bleed into its neighbour.
 - Only `src/output/` and the test of `JpegSaver` include stb, as with LodePNG.
 
 ## Status
