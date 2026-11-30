@@ -9,7 +9,7 @@
 #include "image/image.h"
 #include "material/material.h"
 #include "math/vector.h"
-#include "output/png_saver.h"
+#include "output/jpeg_saver.h"
 #include "render/camera.h"
 #include "scene/scene.h"
 
@@ -27,8 +27,8 @@ int main() {
 
     Image image = camera.render(scene, 400, 300);
 
-    std::string path = "image.png";
-    PngSaver saver;
+    std::string path = "image.jpg";
+    JpegSaver saver;
     saver.save(image, path);
 
     std::cout << "Saved " << path << '\n';
