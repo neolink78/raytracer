@@ -39,7 +39,7 @@ seem to give normals pointing the wrong way.
 
 ## Status
 
-accepted
+Accepted
 
 ## Consequences
 
