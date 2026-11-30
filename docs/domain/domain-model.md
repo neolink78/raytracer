@@ -6,10 +6,10 @@ First model of the ray tracer, built from the client's explanation of ray tracin
 ## How the renderer works
 
 For each pixel of the image, the camera casts one ray from the eye through the pixel
-(*backward tracing*). The scene finds the nearest shape the ray hits (a sphere or a plane). The
+(*backward tracing*). The scene finds the nearest shape the ray hits (a sphere, a plane or a triangle). The
 material of that shape gives the pixel its colour, lit by the sun with Lambert's law:
 brightness = max(0, N·L). If the ray hits nothing, the pixel takes the background colour (black
-for now). The finished image is then saved to a file by an image saver (PNG today).
+for now). The finished image is then saved to a file by an image saver (JPEG for `make run`, PNG also available).
 
 ## Diagram
 
@@ -23,6 +23,7 @@ classDiagram
         subtract()
         scale()
         dot()
+        cross()
         length()
         normalised()
     }
@@ -39,6 +40,10 @@ classDiagram
     }
     class Plane {
         point
+        normal
+    }
+    class Triangle {
+        corners a, b, c
         normal
     }
     class Material {
@@ -65,6 +70,7 @@ classDiagram
         <<interface>>
     }
     class PngSaver
+    class JpegSaver
     class Colour {
         r
         g
@@ -76,6 +82,7 @@ classDiagram
     Scene "1" --> "*" Shape : holds
     Sphere ..|> Shape : is a
     Plane ..|> Shape : is a
+    Triangle ..|> Shape : is a
     Shape "1" --> "1" Material : has
     Ray "*" --> "0..1" Hit : nearest
     Hit --> Material : carries
@@ -85,10 +92,12 @@ classDiagram
     Camera ..> Image : renders
     ImageSaver ..> Image : saves to a file
     PngSaver ..|> ImageSaver : is a
+    JpegSaver ..|> ImageSaver : is a
     Camera ..> Vector : uses
     Ray ..> Vector : uses
     Sphere ..> Vector : uses
     Plane ..> Vector : uses
+    Triangle ..> Vector : uses
 ```
 
 Only `Vector` shows operations: the other boxes show what each thing knows. The colour of a pixel
@@ -99,11 +108,12 @@ sun, or the background colour.
 
 | Thing  | Knows                               | Can be asked                                   |
 |--------|-------------------------------------|------------------------------------------------|
-| Vector | x, y, z                             | add, subtract, scale, dot, length, normalised  |
+| Vector | x, y, z                             | add, subtract, scale, dot, cross, length, normalised |
 | Ray    | an origin, a direction              | the point at distance t: P(t) = O + t·D; a hit counts only for t > 0 |
-| Shape  | nothing: it is a role (sphere, plane) | the nearest hit of a ray in front of its origin, or nothing |
+| Shape  | nothing: it is a role (sphere, plane, triangle) | the nearest hit of a ray in front of its origin, or nothing |
 | Sphere | a centre, a radius, a material      | where a ray hits it: t, point, unit normal      |
 | Plane  | a point, a unit normal, a material  | where a ray hits it: t, point, unit normal      |
+| Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal |
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour                          | the colour seen for a normal and a light: max(0, N·L) × colour |
 | Scene  | the shapes, the direction to the sun | the nearest hit of a ray among all shapes     |
@@ -111,6 +121,7 @@ sun, or the background colour.
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
 | ImageSaver | nothing: it is a role           | save an image to a file                        |
 | PngSaver | how to write PNG (through LodePNG) | save an image as a PNG file                   |
+| JpegSaver | how to write JPEG (through stb_image_write) | save an image as a JPEG file          |
 | Colour | r, g, b between 0 and 1             | its r, g, b; scaled by a number                |
 
 ## Decisions
@@ -130,3 +141,7 @@ Later decisions that shaped the model:
 | Which way do the axes point?                | x right, y up, z away from the eye; pixel rows go down | [0010](../adr/0010-coordinate-system.md) |
 | How do we write image files?                | PNG with LodePNG, behind `ImageSaver`     | [0011](../adr/0011-png-with-lodepng.md) |
 | How do a shape and a material relate?       | A shape has a material (composition)      | [0012](../adr/0012-a-shape-has-a-material.md) |
+| Where does the cross product live?          | In `Vector`, next to `dot`                | [0013](../adr/0013-cross-product-on-vector.md) |
+| How does a ray hit a triangle?              | A new `Shape`, with Möller-Trumbore; corners clockwise from the eye face it | [0014](../adr/0014-triangle-with-moller-trumbore.md) |
+| How do we write JPEG files?                 | stb_image_write, behind `ImageSaver`      | [0015](../adr/0015-jpeg-with-stb-image-write.md) |
+| Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
