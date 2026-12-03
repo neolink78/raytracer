@@ -61,3 +61,19 @@ TEST_CASE("normalised keeps the direction and gives a length of 1") {
 TEST_CASE("normalised gives a length of 1, with z too") {
     REQUIRE_THAT(Vector(3, 4, 12).normalised().length(), WithinAbs(1, tolerance));
 }
+
+TEST_CASE("cross of the x and y axes is the z axis") {
+    requireVectorsEqual(Vector(1, 0, 0).cross(Vector(0, 1, 0)), Vector(0, 0, 1));
+}
+
+TEST_CASE("cross changes sign when the order changes") {
+    requireVectorsEqual(Vector(0, 1, 0).cross(Vector(1, 0, 0)), Vector(0, 0, -1));
+}
+
+TEST_CASE("cross of two parallel vectors is the zero vector") {
+    requireVectorsEqual(Vector(1, 2, 3).cross(Vector(2, 4, 6)), Vector(0, 0, 0));
+}
+
+TEST_CASE("cross uses every component") {
+    requireVectorsEqual(Vector(2, 3, 4).cross(Vector(5, 6, 7)), Vector(-3, 6, -3));
+}

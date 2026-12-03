@@ -12,6 +12,9 @@ class Vector {
     Vector operator-(const Vector& other) const;
 
     double dot(const Vector& other) const;
+    // Gives a vector perpendicular to this one and to other (zero when they are parallel). Our
+    // coordinates are left-handed (ADR 0010), so the result follows the left-hand rule (ADR 0013).
+    Vector cross(const Vector& other) const;
     double length() const;
     Vector normalised() const;
 

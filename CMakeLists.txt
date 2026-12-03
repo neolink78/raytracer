@@ -25,6 +25,18 @@ FetchContent_MakeAvailable(lodepng)
 add_library(lodepng STATIC ${lodepng_SOURCE_DIR}/lodepng.cpp)
 target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
 
+# stb_image_write writes our JPEG files, and stb_image reads them back in the tests (ADR 0015).
+# It is header-only and pinned to a commit: the project has no releases. SYSTEM keeps our warning
+# flags away from its code.
+FetchContent_Declare(
+    stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+)
+FetchContent_MakeAvailable(stb)
+add_library(stb INTERFACE)
+target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
+
 # The code lives in a library so that both the program and the tests use it
 add_library(raytracer_core
     src/math/vector.cpp
@@ -32,15 +44,17 @@ add_library(raytracer_core
     src/geometry/ray.cpp
     src/geometry/sphere.cpp
     src/geometry/plane.cpp
+    src/geometry/triangle.cpp
     src/render/camera.cpp
     src/render/trace.cpp
     src/image/image.cpp
     src/material/material.cpp
     src/scene/scene.cpp
     src/output/png_saver.cpp
+    src/output/jpeg_saver.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng)
+target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)
 
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
