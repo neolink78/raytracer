@@ -16,10 +16,12 @@ add_executable(raytracer_tests
     geometry/test_sphere.cpp
     geometry/test_plane.cpp
     geometry/test_triangle.cpp
+    geometry/test_mesh.cpp
     render/test_camera.cpp
     render/test_trace.cpp
     image/test_image.cpp
     material/test_material.cpp
+    model/test_obj_reader.cpp
     scene/test_scene.cpp
     output/test_png_saver.cpp
     output/test_jpeg_saver.cpp
