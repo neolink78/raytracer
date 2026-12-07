@@ -51,3 +51,19 @@ TEST_CASE("the scene keeps the direction to the light as a unit vector") {
 
     requireVectorsEqual(scene.toLight(), Vector(0, 0.6, -0.8));
 }
+
+TEST_CASE("a new scene has no ambient light and a black background") {
+    Scene scene(Vector(0, 0, -1));
+
+    REQUIRE_THAT(scene.ambient(), WithinAbs(0, tolerance));
+    requireColoursEqual(scene.background(), Colour(0, 0, 0));
+}
+
+TEST_CASE("the scene keeps its ambient light and its background") {
+    Scene scene(Vector(0, 0, -1));
+    scene.setAmbient(0.1);
+    scene.setBackground(Colour(0.45, 0.62, 0.85));
+
+    REQUIRE_THAT(scene.ambient(), WithinAbs(0.1, tolerance));
+    requireColoursEqual(scene.background(), Colour(0.45, 0.62, 0.85));
+}
