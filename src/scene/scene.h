@@ -17,7 +17,8 @@ class Scene {
 
     Vector toLight() const;
 
-    // How much of its colour a surface keeps where the sun does not reach it: 0 at first (ADR 0018).
+    // How much of its colour a surface keeps where the sun does not reach it: 0 at first
+    // (ADR 0018).
     double ambient() const;
     void setAmbient(double ambient);
 

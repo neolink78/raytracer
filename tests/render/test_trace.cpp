@@ -9,6 +9,7 @@
 
 static const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
 static const Material red(Colour(1, 0, 0));
+static const Material green(Colour(0, 1, 0));
 
 TEST_CASE("trace gives the full colour where the sphere faces the sun") {
     Scene scene(Vector(0, 0, -1));
@@ -145,7 +146,7 @@ TEST_CASE("a polished surface shows the shape above it") {
     scene.setAmbient(0.2);
     scene.setReflections(1);
     scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), polishedGrey));
-    scene.add(std::make_unique<Plane>(Vector(0, 9, 0), Vector(0, -1, 0), Material(Colour(0, 1, 0))));
+    scene.add(std::make_unique<Plane>(Vector(0, 9, 0), Vector(0, -1, 0), green));
 
     requireColoursEqual(trace(down, scene), Colour(0.1, 0.16, 0.1));
 }

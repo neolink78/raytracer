@@ -37,6 +37,17 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
+# nlohmann/json reads our scene files (ADR 0020). It is header-only and pinned to a release tag.
+# SYSTEM keeps our warning flags away from its code.
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.12.0
+    GIT_SHALLOW TRUE
+    SYSTEM
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 # The code lives in a library so that both the program and the tests use it
 add_library(raytracer_core
     src/math/vector.cpp
@@ -52,11 +63,12 @@ add_library(raytracer_core
     src/image/image.cpp
     src/material/material.cpp
     src/scene/scene.cpp
+    src/scenefile/scene_file.cpp
     src/output/png_saver.cpp
     src/output/jpeg_saver.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)
+target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb nlohmann_json::nlohmann_json)
 
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
