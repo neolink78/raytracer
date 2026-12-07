@@ -27,6 +27,10 @@ Vector Vector::cross(const Vector& other) const {
                   _x * other._y - _y * other._x);
 }
 
+Vector Vector::reflected(const Vector& normal) const {
+    return *this - (2.0 * dot(normal)) * normal;
+}
+
 double Vector::length() const { return std::sqrt(dot(*this)); }
 
 Vector Vector::normalised() const { return (1.0 / length()) * (*this); }
