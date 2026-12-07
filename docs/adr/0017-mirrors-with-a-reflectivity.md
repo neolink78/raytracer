@@ -59,7 +59,10 @@ Proposed
   set it may show speckles (too small) or detach reflections (too large).
 - A material that is not "a colour, more or less polished" (glass, a texture) will still need the
   interface that ADR 0012 expected.
+- With these rules and those of ADR 0018, our render of the client's set is within 1 of the
+  client's picture on every byte of every pixel (1920 × 1080).
 - These rules come from one picture, not from a specification. If the RFC decides otherwise (mix,
   the colour of a ray that runs out, where the ray starts, clamping), this ADR must be replaced.
-- Our savers round to the nearest byte; the client's picture looks truncated (0.45 gives 114, not
-  115). We did not change it: it is a question for the RFC.
+- The difference of 1 that remains is the rounding: our savers round to the nearest byte, and the
+  client's picture is truncated (0.45 gives 114, not 115). We did not change it: it is a question
+  for the RFC.

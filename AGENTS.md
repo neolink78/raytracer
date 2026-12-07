@@ -6,7 +6,7 @@ C++20 ray tracer. Work inside the dev container (`.devcontainer/`).
 
 ```sh
 make build   # configure + compile (CMake preset unix-debug)
-make run     # build, then run ./build/unix-debug/raytracer
+make run     # build, then render scenes/demo.json to image.jpg (SCENE=<file> for another scene)
 make test    # build, then run the Catch2 tests with CTest
 make clean   # delete the build folder
 ```

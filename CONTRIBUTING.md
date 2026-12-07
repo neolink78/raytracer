@@ -23,7 +23,7 @@ On Windows, clone the repository inside WSL, otherwise line endings may break th
 | Command      | What it does                  |
 |--------------|-------------------------------|
 | `make build` | configure and compile         |
-| `make run`   | build, then run the program   |
+| `make run`   | build, then render a scene file (`SCENE=<file>`, default `scenes/demo.json`) |
 | `make test`  | build, then run the tests     |
 | `make clean` | delete the build folder       |
 
