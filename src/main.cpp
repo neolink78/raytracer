@@ -1,36 +1,35 @@
+#include <chrono>
+#include <exception>
 #include <iostream>
-#include <memory>
 #include <string>
 
-#include "colour/colour.h"
-#include "geometry/plane.h"
-#include "geometry/sphere.h"
-#include "geometry/triangle.h"
 #include "image/image.h"
-#include "material/material.h"
-#include "math/vector.h"
 #include "output/jpeg_saver.h"
-#include "render/camera.h"
-#include "scene/scene.h"
+#include "scenefile/scene_file.h"
 
-int main() {
-    Camera camera(Vector(0, 0, -1), Vector(0, 0, 0), 2);
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        std::cerr << "Usage: raytracer <scene file>\n";
+        return 1;
+    }
 
-    Scene scene(Vector(-1, 1, -1));
-    scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, Material(Colour(1, 0, 0))));
-    scene.add(std::make_unique<Plane>(Vector(0, -5, 0), Vector(0, 1, 0),
-                                      Material(Colour(0.8, 0.8, 0.8))));
-    // Right of the sphere and in front of it; clockwise as seen from the eye, so it faces the eye
-    // (ADR 0014).
-    scene.add(std::make_unique<Triangle>(Vector(3, -2, 4), Vector(3.75, 1, 4), Vector(4.5, -2, 4),
-                                         Material(Colour(0.2, 0.4, 1))));
+    try {
+        SceneFile file = loadSceneFile(argv[1]);
 
-    Image image = camera.render(scene, 400, 300);
+        auto start = std::chrono::steady_clock::now();
+        Image image = file.camera.render(file.scene, file.width, file.height);
+        std::chrono::duration<double> seconds = std::chrono::steady_clock::now() - start;
 
-    std::string path = "image.jpg";
-    JpegSaver saver;
-    saver.save(image, path);
+        std::string path = "image.jpg";
+        JpegSaver saver;
+        saver.save(image, path);
 
-    std::cout << "Saved " << path << '\n';
+        std::cout << "Rendered " << file.width << " x " << file.height << " pixels in "
+                  << seconds.count() << " s\n";
+        std::cout << "Saved " << path << '\n';
+    } catch (const std::exception& error) {
+        std::cerr << "Error: " << error.what() << '\n';
+        return 1;
+    }
     return 0;
 }
