@@ -186,6 +186,42 @@ TEST_CASE("a picture without pixels is refused") {
     REQUIRE_THROWS_AS(read(text), std::runtime_error);
 }
 
+TEST_CASE("a picture size that is not a whole number is refused") {
+    std::string brokenWidth = R"("image": { "width": 1.9, "height": 2 })";
+    std::string brokenHeight = R"("image": { "width": 4, "height": 1.9 })";
+    std::string rest =
+        "," + camera + "," + ambient + "," + background + "," + sun + "," + objects(ball) + "}";
+
+    REQUIRE_THROWS_AS(read("{" + brokenWidth + rest), std::runtime_error);
+    REQUIRE_THROWS_AS(read("{" + brokenHeight + rest), std::runtime_error);
+}
+
+TEST_CASE("a sun without a direction is refused") {
+    std::string noDirection = R"("sun": { "direction": { "x": 0, "y": 0, "z": 0 } })";
+    std::string text = "{" + image + "," + camera + "," + ambient + "," + background + "," +
+                       noDirection + "," + objects(ball) + "}";
+
+    REQUIRE_THROWS_AS(read(text), std::runtime_error);
+}
+
+TEST_CASE("a sphere whose radius is not above 0 is refused") {
+    std::string insideOut = R"({
+      "type": "sphere",
+      "position": { "x": 0, "y": 0, "z": 9 },
+      "radius": -1,
+      "material": { "colour": { "r": 1, "g": 0, "b": 0 } }
+    })";
+    std::string dot = R"({
+      "type": "sphere",
+      "position": { "x": 0, "y": 0, "z": 9 },
+      "radius": 0,
+      "material": { "colour": { "r": 1, "g": 0, "b": 0 } }
+    })";
+
+    REQUIRE_THROWS_AS(read(documentWith(insideOut)), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentWith(dot)), std::runtime_error);
+}
+
 TEST_CASE("an object of a type that we do not know is refused") {
     std::string cone = R"({
       "type": "cone",
