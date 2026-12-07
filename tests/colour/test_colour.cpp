@@ -21,3 +21,7 @@ TEST_CASE("t * colour scales red, green and blue") {
     REQUIRE_THAT(scaled.g(), WithinAbs(0.25, tolerance));
     REQUIRE_THAT(scaled.b(), WithinAbs(0, tolerance));
 }
+
+TEST_CASE("a + b adds red, green and blue") {
+    requireColoursEqual(Colour(0.25, 0.5, 0) + Colour(0.5, 0.25, 1), Colour(0.75, 0.75, 1));
+}
