@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "render/trace.h"
 #include "test_helpers.h"
@@ -35,4 +36,64 @@ TEST_CASE("trace gives black when the ray misses every shape") {
     scene.add(std::make_unique<Sphere>(Vector(6, 0, 9), 5, red));
 
     requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
+}
+
+TEST_CASE("trace gives the background colour when the ray misses every shape") {
+    Scene scene(Vector(0, 0, -1));
+    scene.setBackground(Colour(0.45, 0.62, 0.85));
+    scene.add(std::make_unique<Sphere>(Vector(6, 0, 9), 5, red));
+
+    requireColoursEqual(trace(ray, scene), Colour(0.45, 0.62, 0.85));
+}
+
+static const Ray down(Vector(0, 5, 0), Vector(0, -1, 0));
+static const Material grey(Colour(0.5, 0.5, 0.5));
+
+TEST_CASE("trace adds the ambient light to the sun's light") {
+    Scene scene(Vector(0, 1, 0));
+    scene.setAmbient(0.1);
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+
+    requireColoursEqual(trace(down, scene), Colour(0.55, 0.55, 0.55));
+}
+
+TEST_CASE("trace keeps only the ambient light in the shadow of another shape") {
+    Scene scene(Vector(0.6, 0.8, 0));
+    scene.setAmbient(0.1);
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+    scene.add(std::make_unique<Sphere>(Vector(3, 3, 0), 1, red));
+
+    requireColoursEqual(trace(down, scene), Colour(0.05, 0.05, 0.05));
+}
+
+TEST_CASE("trace gives black in a shadow when there is no ambient light") {
+    Scene scene(Vector(0.6, 0.8, 0));
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+    scene.add(std::make_unique<Sphere>(Vector(3, 3, 0), 1, red));
+
+    requireColoursEqual(trace(down, scene), Colour(0, 0, 0));
+}
+
+TEST_CASE("a shape beside the path to the sun casts no shadow") {
+    Scene scene(Vector(-0.6, 0.8, 0));
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+    scene.add(std::make_unique<Sphere>(Vector(3, 3, 0), 1, red));
+
+    requireColoursEqual(trace(down, scene), Colour(0.4, 0.4, 0.4));
+}
+
+TEST_CASE("a shape behind the point, away from the sun, casts no shadow") {
+    Scene scene(Vector(0, 1, 0));
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+    scene.add(std::make_unique<Sphere>(Vector(0, -4, 0), 1, red));
+
+    requireColoursEqual(trace(down, scene), Colour(0.5, 0.5, 0.5));
+}
+
+TEST_CASE("a surface facing away from the sun keeps only the ambient light") {
+    Scene scene(Vector(0, 0, 1));
+    scene.setAmbient(0.1);
+    scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, red));
+
+    requireColoursEqual(trace(ray, scene), Colour(0.1, 0, 0));
 }
