@@ -20,7 +20,7 @@ bool TaskQueue::take(int& id) {
 
 bool TaskQueue::complete(int id) {
     std::lock_guard<std::mutex> lock(_mutex);
-    if (_done[id]) {
+    if (!exists(id) || _done[id]) {
         return false;
     }
     _done[id] = true;
@@ -33,7 +33,7 @@ bool TaskQueue::complete(int id) {
 
 void TaskQueue::giveBack(int id) {
     std::lock_guard<std::mutex> lock(_mutex);
-    if (_done[id]) {
+    if (!exists(id) || _done[id]) {
         return;
     }
     _waiting.push_front(id);
@@ -54,3 +54,5 @@ bool TaskQueue::finished() const {
     std::lock_guard<std::mutex> lock(_mutex);
     return _doneCount == static_cast<int>(_done.size());
 }
+
+bool TaskQueue::exists(int id) const { return id >= 0 && id < static_cast<int>(_done.size()); }

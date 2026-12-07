@@ -18,6 +18,8 @@ class TaskQueue {
     bool finished() const;
 
   private:
+    bool exists(int id) const;
+
     mutable std::mutex _mutex;
     std::condition_variable _changed;
     std::deque<int> _waiting;

@@ -89,3 +89,22 @@ TEST_CASE("A worker waiting for a tile stops waiting when the last tile is done"
 
     REQUIRE_FALSE(taken);
 }
+
+TEST_CASE("A result for a tile that doesn't exist is refused") {
+    TaskQueue queue(2);
+
+    REQUIRE_FALSE(queue.complete(-1));
+    REQUIRE_FALSE(queue.complete(2));
+    REQUIRE(queue.done() == 0);
+}
+
+TEST_CASE("Giving back a tile that doesn't exist changes nothing") {
+    TaskQueue queue(1);
+    int id = -1;
+
+    queue.giveBack(-1);
+    queue.giveBack(1);
+
+    REQUIRE(queue.take(id));
+    REQUIRE(id == 0);
+}
