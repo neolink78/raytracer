@@ -52,6 +52,7 @@ add_library(raytracer_core
     src/scene/scene.cpp
     src/output/png_saver.cpp
     src/output/jpeg_saver.cpp
+    src/farm/tiles.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
 target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)

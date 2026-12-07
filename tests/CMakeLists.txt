@@ -23,6 +23,7 @@ add_executable(raytracer_tests
     scene/test_scene.cpp
     output/test_png_saver.cpp
     output/test_jpeg_saver.cpp
+    farm/test_tiles.cpp
 )
 target_include_directories(raytracer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(raytracer_tests PRIVATE raytracer_core raytracer_warnings lodepng stb Catch2::Catch2WithMain)
