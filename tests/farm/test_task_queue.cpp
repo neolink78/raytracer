@@ -108,3 +108,29 @@ TEST_CASE("Giving back a tile that doesn't exist changes nothing") {
     REQUIRE(queue.take(id));
     REQUIRE(id == 0);
 }
+
+TEST_CASE("A tile given back twice is rendered once more, not twice") {
+    TaskQueue queue(2);
+    int id = -1;
+    queue.take(id);
+
+    queue.giveBack(0);
+    queue.giveBack(0);
+
+    REQUIRE(queue.take(id));
+    REQUIRE(id == 0);
+    REQUIRE(queue.take(id));
+    REQUIRE(id == 1);
+}
+
+TEST_CASE("A tile whose late result came in while it waited again isn't rendered again") {
+    TaskQueue queue(2);
+    int id = -1;
+    queue.take(id);
+    queue.giveBack(0);
+
+    REQUIRE(queue.complete(0));
+
+    REQUIRE(queue.take(id));
+    REQUIRE(id == 1);
+}
