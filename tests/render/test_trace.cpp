@@ -125,3 +125,20 @@ TEST_CASE("a surface in the sun doesn't cast a shadow on itself") {
         }
     }
 }
+
+static const Ray up(Vector(0, -5, 0), Vector(0, 1, 0));
+
+TEST_CASE("a surface seen from behind is lit when the sun is on the side we see") {
+    Scene scene(Vector(0, -1, 0));
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+
+    requireColoursEqual(trace(up, scene), Colour(0.5, 0.5, 0.5));
+}
+
+TEST_CASE("a surface seen from behind keeps only the ambient light when the sun is on the other side") {
+    Scene scene(Vector(0, 1, 0));
+    scene.setAmbient(0.1);
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+
+    requireColoursEqual(trace(up, scene), Colour(0.05, 0.05, 0.05));
+}

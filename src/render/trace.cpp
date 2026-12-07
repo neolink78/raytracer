@@ -17,6 +17,9 @@ Colour trace(const Ray& ray, const Scene& scene) {
     if (!hit) {
         return scene.background();
     }
+    if (hit->normal.dot(ray.direction()) > 0.0) {
+        hit->normal = -1.0 * hit->normal;
+    }
 
     Colour colour = scene.ambient() * hit->material.colour();
     bool facesSun = hit->normal.dot(scene.toLight()) > 0.0;

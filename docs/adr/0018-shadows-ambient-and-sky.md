@@ -43,6 +43,8 @@ Alternatives considered:
   it leaves (shadow acne). The shift is made once, in `trace`, for every shape: this is the single
   decision for every shape that ADR 0014 asked for. Shapes keep their contract, a hit has t > 0.
   A reflected ray can start the same way.
+- Before shading, `trace` turns the hit's normal towards the ray's origin when it points away
+  (normal · direction > 0): a plane or a triangle seen from behind has the side we see.
 - `Material::shade` keeps its signature (ADR 0012), and `trace` stays a free function (ADR 0008).
 - The scene still stores the direction *towards* the sun. The scene file gives the direction the
   light *travels*: its reader will take the opposite.
@@ -56,7 +58,7 @@ Proposed
 - Every hit costs one more ray through the whole scene: about twice the rendering time.
 - Ambient + N·L can be above 1 where the surface faces the sun: the savers keep each colour
   within 0 and 1 before making bytes.
-- A triangle seen from behind is no longer black but ambient-coloured, like any surface that the
-  sun does not reach.
+- A plane or a triangle seen from behind is lit like its front: its normal is turned towards the
+  viewer before shading, so that N·L and the shadow ray use the side we see.
 - Shadows have hard edges: the sun is a direction, not a disc.
 - The rules come from the client's picture: part 02 of the RFC may decide otherwise.
