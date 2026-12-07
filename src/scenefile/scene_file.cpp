@@ -41,7 +41,11 @@ static std::unique_ptr<Shape> shapeFrom(const json& object) {
     Material material = materialFrom(object.at("material"));
 
     if (type == "sphere") {
-        return std::make_unique<Sphere>(position, object.at("radius").get<double>(), material);
+        double radius = object.at("radius").get<double>();
+        if (radius <= 0.0) {
+            throw std::runtime_error("scene file: the radius of a sphere must be above 0");
+        }
+        return std::make_unique<Sphere>(position, radius, material);
     }
     if (type == "plane") {
         return std::make_unique<Plane>(position, vectorFrom(object.at("normal")), material);
@@ -49,15 +53,26 @@ static std::unique_ptr<Shape> shapeFrom(const json& object) {
     throw std::runtime_error("scene file: unknown type of object '" + type + "'");
 }
 
+// get<int> would cut 1.9 down to 1 without an error: a number of pixels must be a whole number.
+static int wholeNumberFrom(const json& value) {
+    if (!value.is_number_integer()) {
+        throw std::runtime_error("scene file: the width and height must be whole numbers");
+    }
+    return value.get<int>();
+}
+
 static SceneFile sceneFileFrom(const json& document) {
-    int width = document.at("image").at("width").get<int>();
-    int height = document.at("image").at("height").get<int>();
+    int width = wholeNumberFrom(document.at("image").at("width"));
+    int height = wholeNumberFrom(document.at("image").at("height"));
     if (width < 1 || height < 1) {
         throw std::runtime_error("scene file: the picture needs at least one pixel");
     }
 
     // The file says which way the sunlight travels; the scene wants the way towards the sun.
     Vector sunDirection = vectorFrom(document.at("sun").at("direction"));
+    if (sunDirection.length() == 0.0) {
+        throw std::runtime_error("scene file: the direction of the sun cannot be (0, 0, 0)");
+    }
     Scene scene(-1.0 * sunDirection);
     scene.setAmbient(document.at("ambient").get<double>());
     scene.setBackground(colourFrom(document.at("background")));

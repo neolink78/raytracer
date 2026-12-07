@@ -43,6 +43,9 @@ Alternatives considered:
   `sun.direction`, `objects`, and for each object `type`, `position`, `material.colour`, and
   `radius` (sphere) or `normal` (plane). A missing field, a wrong type or an unknown object `type`
   throws `std::runtime_error` naming the problem. Fields that we do not read are ignored.
+- **Values that cannot make a picture are refused** the same way: a `width` or `height` that is
+  not a whole number or is below 1, a `sun.direction` of (0, 0, 0), and a sphere's `radius` that is
+  not above 0.
 - **Not read yet**, because they wait for other decisions: `reflections` and
   `material.reflectivity` (mirrors, issue #7) and the `mesh` type with its `obj` file (models,
   issue #8). Until then a `mesh` is an unknown type, and it is refused.
