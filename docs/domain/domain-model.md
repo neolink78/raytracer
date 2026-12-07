@@ -5,6 +5,9 @@ First model of the ray tracer, built from the client's explanation of ray tracin
 
 ## How the renderer works
 
+A scene file (JSON, in the partner studio's format) describes the picture's size, the camera and
+the scene.
+
 For each pixel of the image, the camera casts one ray from the eye through the pixel
 (*backward tracing*). The scene finds the nearest shape the ray hits (a sphere, a plane or a triangle). The
 material of that shape gives the pixel its colour, lit by the sun with Lambert's law:
@@ -57,6 +60,9 @@ classDiagram
     class Scene {
         direction to the sun
     }
+    class SceneFile {
+        picture width and height
+    }
     class Camera {
         eye
         screen centre
@@ -83,6 +89,8 @@ classDiagram
     Sphere ..|> Shape : is a
     Plane ..|> Shape : is a
     Triangle ..|> Shape : is a
+    SceneFile "1" --> "1" Camera : gives
+    SceneFile "1" --> "1" Scene : gives
     Shape "1" --> "1" Material : has
     Ray "*" --> "0..1" Hit : nearest
     Hit --> Material : carries
@@ -117,6 +125,7 @@ sun, or the background colour.
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour                          | the colour seen for a normal and a light: max(0, N·L) × colour |
 | Scene  | the shapes, the direction to the sun | the nearest hit of a ray among all shapes     |
+| SceneFile | the picture's width and height, the camera, the scene | read from a JSON file (through nlohmann/json) |
 | Camera | the eye, the screen centre and width | the ray through a given pixel: D = pixel − eye; render a scene to an image |
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
 | ImageSaver | nothing: it is a role           | save an image to a file                        |
@@ -145,3 +154,5 @@ Later decisions that shaped the model:
 | How does a ray hit a triangle?              | A new `Shape`, with Möller-Trumbore; corners clockwise from the eye face it | [0014](../adr/0014-triangle-with-moller-trumbore.md) |
 | How do we write JPEG files?                 | stb_image_write, behind `ImageSaver`      | [0015](../adr/0015-jpeg-with-stb-image-write.md) |
 | Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
+| How do we read JSON?                        | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
+| Where does the scene come from?             | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
