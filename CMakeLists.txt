@@ -37,6 +37,8 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
+find_package(Threads REQUIRED)
+
 # The code lives in a library so that both the program and the tests use it
 add_library(raytracer_core
     src/math/vector.cpp
@@ -56,7 +58,7 @@ add_library(raytracer_core
     src/farm/task_queue.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)
+target_link_libraries(raytracer_core PUBLIC Threads::Threads PRIVATE raytracer_warnings lodepng stb)
 
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
