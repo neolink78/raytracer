@@ -1,5 +1,6 @@
 #include "output/jpeg_saver.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -11,8 +12,10 @@
 // High enough that the smooth shading of our renders shows no blocks (ADR 0015).
 static const int quality = 90;
 
+// A colour can be above 1 where reflections add up (ADR 0017): it is kept within [0, 1] first.
 static unsigned char toByte(double value) {
-    return static_cast<unsigned char>(std::lround(value * 255));
+    double clamped = std::clamp(value, 0.0, 1.0);
+    return static_cast<unsigned char>(std::lround(clamped * 255));
 }
 
 void JpegSaver::save(const Image& image, const std::string& path) const {
