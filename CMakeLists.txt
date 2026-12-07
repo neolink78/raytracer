@@ -47,10 +47,12 @@ add_library(raytracer_core
     src/geometry/sphere.cpp
     src/geometry/plane.cpp
     src/geometry/triangle.cpp
+    src/geometry/mesh.cpp
     src/render/camera.cpp
     src/render/trace.cpp
     src/image/image.cpp
     src/material/material.cpp
+    src/model/obj_reader.cpp
     src/scene/scene.cpp
     src/output/png_saver.cpp
     src/output/jpeg_saver.cpp
