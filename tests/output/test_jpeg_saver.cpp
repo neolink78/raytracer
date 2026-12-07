@@ -73,3 +73,28 @@ TEST_CASE("JpegSaver throws when the file cannot be written") {
 
     REQUIRE_THROWS_AS(saver.save(image, path), std::runtime_error);
 }
+
+TEST_CASE("JpegSaver keeps colours above 1 at 255 and colours below 0 at 0") {
+    Image image(16, 16);
+    fillBlock(image, 0, Colour(1.2, -0.5, 1));  // bytes 255, 0, 255
+    std::string path =
+        (std::filesystem::temp_directory_path() / "test_jpeg_saver_clamp.jpg").string();
+
+    JpegSaver saver;
+    saver.save(image, path);
+
+    int width = 0;
+    int height = 0;
+    int channels = 0;
+    unsigned char* bytes = stbi_load(path.c_str(), &width, &height, &channels, 3);
+    REQUIRE(bytes != nullptr);
+    int centre = (8 * 16 + 8) * 3;
+    int red = bytes[centre];
+    int green = bytes[centre + 1];
+    int blue = bytes[centre + 2];
+    stbi_image_free(bytes);
+
+    requireByteNear(red, 255);
+    requireByteNear(green, 0);
+    requireByteNear(blue, 255);
+}

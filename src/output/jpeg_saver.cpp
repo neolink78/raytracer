@@ -1,5 +1,6 @@
 #include "output/jpeg_saver.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -12,7 +13,8 @@
 static const int quality = 90;
 
 static unsigned char toByte(double value) {
-    return static_cast<unsigned char>(std::lround(value * 255));
+    double clamped = std::clamp(value, 0.0, 1.0);
+    return static_cast<unsigned char>(std::lround(clamped * 255));
 }
 
 void JpegSaver::save(const Image& image, const std::string& path) const {

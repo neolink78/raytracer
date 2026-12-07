@@ -1,5 +1,6 @@
 #include "output/png_saver.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -7,7 +8,8 @@
 #include <lodepng.h>
 
 static unsigned char toByte(double value) {
-    return static_cast<unsigned char>(std::lround(value * 255));
+    double clamped = std::clamp(value, 0.0, 1.0);
+    return static_cast<unsigned char>(std::lround(clamped * 255));
 }
 
 void PngSaver::save(const Image& image, const std::string& path) const {
