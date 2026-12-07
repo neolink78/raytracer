@@ -14,4 +14,5 @@ class Colour {
     double _b;
 };
 
+Colour operator+(const Colour& a, const Colour& b);
 Colour operator*(double t, const Colour& colour);
