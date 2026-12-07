@@ -28,7 +28,9 @@ Options considered:
 ## Decision
 
 - We read JSON with **nlohmann/json**, fetched by CMake `FetchContent` from
-  https://github.com/nlohmann/json and pinned to the release tag `v3.12.0`. `FetchContent_Declare`
+  https://github.com/nlohmann/json and pinned to the release `v3.12.0`. We fetch the release's
+  archive (`json.tar.xz`, about 100 KB) and not the Git repository (a clone of about 190 MB); a
+  SHA-256 hash (`URL_HASH`) checks that the archive is the one we chose. `FetchContent_Declare`
   marks it `SYSTEM`, so our warning flags do not apply to its code.
 - Only `src/scenefile/` includes it, as only `src/output/` includes LodePNG and stb: the rest of
   the code receives a `Scene` and a `Camera`, never a JSON value.
@@ -43,7 +45,8 @@ Proposed
 
 - Nothing to install; the first configure downloads the library, so it needs internet access, like
   Catch2, LodePNG and stb.
-- A third fetched dependency in the main `CMakeLists.txt`, pinned to a tag: upgrades are manual.
+- A third fetched dependency in the main `CMakeLists.txt`, pinned to a release and its hash:
+  upgrades are manual, and change both the URL and the hash.
 - The file that includes it compiles slowly (a few seconds); keeping it in one `.cpp` limits this.
 - MIT: its licence notice must stay in its files, which we do not copy into our repository.
 - If scene files grow to hundreds of megabytes (models inside the JSON), reading speed will matter

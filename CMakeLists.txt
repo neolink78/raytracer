@@ -37,13 +37,14 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
-# nlohmann/json reads our scene files (ADR 0021). It is header-only and pinned to a release tag.
-# SYSTEM keeps our warning flags away from its code.
+# nlohmann/json reads our scene files (ADR 0021). It is header-only and pinned to a release: we
+# fetch the release's archive (about 100 KB) instead of cloning the repository (about 190 MB), and
+# the hash checks that the archive is the one we chose. SYSTEM keeps our warning flags away from
+# its code.
 FetchContent_Declare(
     nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.12.0
-    GIT_SHALLOW TRUE
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+    URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
     SYSTEM
 )
 FetchContent_MakeAvailable(nlohmann_json)
