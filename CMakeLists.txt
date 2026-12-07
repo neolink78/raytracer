@@ -46,6 +46,7 @@ add_library(raytracer_core
     src/geometry/plane.cpp
     src/geometry/triangle.cpp
     src/geometry/mesh.cpp
+    src/model/obj_reader.cpp
     src/render/camera.cpp
     src/render/trace.cpp
     src/image/image.cpp

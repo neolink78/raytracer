@@ -17,6 +17,7 @@ add_executable(raytracer_tests
     geometry/test_plane.cpp
     geometry/test_triangle.cpp
     geometry/test_mesh.cpp
+    model/test_obj_reader.cpp
     render/test_camera.cpp
     render/test_trace.cpp
     image/test_image.cpp
