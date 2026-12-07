@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <atomic>
+#include <chrono>
 #include <thread>
 
 #include "farm/task_queue.h"
@@ -68,7 +70,14 @@ TEST_CASE("A worker waiting for a tile gets the one another worker lost") {
 
     int second = -1;
     bool taken = false;
-    std::thread waiting([&] { taken = queue.take(second); });
+    std::atomic<bool> returned = false;
+    std::thread waiting([&] {
+        taken = queue.take(second);
+        returned = true;
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    CHECK_FALSE(returned);
+
     queue.giveBack(first);
     waiting.join();
 
@@ -83,7 +92,14 @@ TEST_CASE("A worker waiting for a tile stops waiting when the last tile is done"
 
     int second = -1;
     bool taken = true;
-    std::thread waiting([&] { taken = queue.take(second); });
+    std::atomic<bool> returned = false;
+    std::thread waiting([&] {
+        taken = queue.take(second);
+        returned = true;
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    CHECK_FALSE(returned);
+
     queue.complete(first);
     waiting.join();
 
