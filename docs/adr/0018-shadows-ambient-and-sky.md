@@ -21,6 +21,10 @@ Alternatives considered:
 
 - **The scene answers "is this point in the sun?"** (`Scene::isLit(point)`): readable, but the
   scene would then know about starting offsets, which is a rendering rule.
+- **t > epsilon in every shape**, against the acne: it changes the contract of `Shape`, and every
+  shape must agree on the same epsilon.
+- **Shifting along the direction to the sun**: it works where the sun is high, but near grazing
+  light the shifted point stays very close to the surface.
 - **Ambient replaces the sun only in shadow** (`max(ambient, N·L)`), or scales it
   (`ambient + (1 − ambient) × N·L`): neither gives the client's bytes.
 
@@ -30,12 +34,16 @@ Alternatives considered:
   (`setBackground`, black by default). With the defaults, a scene behaves as in m2.
 - A ray that hits nothing gets the background colour.
 - For a hit, `trace` sends a **shadow ray** from the point towards the sun. The point is in shadow
-  when the ray hits any shape, polished or not: the sun is infinitely far, so every hit is in
+  when the ray hits any shape: the sun is infinitely far, so every hit is in
   between.
 - Own colour of the surface: **(ambient + N·L) × colour** in the sun, **ambient × colour** in
   shadow or when the surface faces away from the sun (N·L ≤ 0; no shadow ray is sent then).
   `Material::shade` still computes the N·L part.
-- The shadow ray starts 0.000001 towards the sun, so that it does not hit the surface it leaves.
+- The shadow ray starts 0.000001 along the surface's normal, so that it does not hit the surface
+  it leaves (shadow acne). The shift is made once, in `trace`, for every shape: this is the single
+  decision for every shape that ADR 0014 asked for. Shapes keep their contract, a hit has t > 0.
+  A reflected ray can start the same way.
+- `Material::shade` keeps its signature (ADR 0012), and `trace` stays a free function (ADR 0008).
 - The scene still stores the direction *towards* the sun. The scene file gives the direction the
   light *travels*: its reader will take the opposite.
 

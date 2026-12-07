@@ -1,10 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <memory>
+#include <optional>
 
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "geometry/triangle.h"
+#include "render/camera.h"
 #include "render/trace.h"
 #include "test_helpers.h"
 
@@ -106,4 +108,20 @@ TEST_CASE("a triangle whose back faces the point still casts a shadow") {
     scene.add(std::make_unique<Triangle>(Vector(-1, 2, -1), Vector(-1, 2, 2), Vector(2, 2, -1), red));
 
     requireColoursEqual(trace(belowTriangle, scene), Colour(0, 0, 0));
+}
+
+TEST_CASE("a surface in the sun doesn't cast a shadow on itself") {
+    Scene scene(Vector(-1, 1, -1));
+    scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, red));
+    Camera camera(Vector(0, 0, -1), Vector(0, 0, 0), 2);
+
+    for (int row = 0; row < 30; row++) {
+        for (int column = 0; column < 40; column++) {
+            Ray pixel = camera.rayThroughPixel(column, row, 40, 30);
+            std::optional<Hit> hit = scene.nearestHit(pixel);
+            if (hit) {
+                requireColoursEqual(trace(pixel, scene), red.shade(hit->normal, scene.toLight()));
+            }
+        }
+    }
 }
