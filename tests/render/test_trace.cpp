@@ -4,6 +4,7 @@
 
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
+#include "geometry/triangle.h"
 #include "render/trace.h"
 #include "test_helpers.h"
 
@@ -96,4 +97,13 @@ TEST_CASE("a surface facing away from the sun keeps only the ambient light") {
     scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, red));
 
     requireColoursEqual(trace(ray, scene), Colour(0.1, 0, 0));
+}
+
+TEST_CASE("a triangle whose back faces the point still casts a shadow") {
+    Ray belowTriangle(Vector(0, 1.5, 0), Vector(0, -1, 0));
+    Scene scene(Vector(0, 1, 0));
+    scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), grey));
+    scene.add(std::make_unique<Triangle>(Vector(-1, 2, -1), Vector(-1, 2, 2), Vector(2, 2, -1), red));
+
+    requireColoursEqual(trace(belowTriangle, scene), Colour(0, 0, 0));
 }
