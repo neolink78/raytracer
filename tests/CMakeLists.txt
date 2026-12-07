@@ -21,6 +21,7 @@ add_executable(raytracer_tests
     image/test_image.cpp
     material/test_material.cpp
     scene/test_scene.cpp
+    scenefile/test_scene_file.cpp
     output/test_png_saver.cpp
     output/test_jpeg_saver.cpp
     farm/test_tiles.cpp
