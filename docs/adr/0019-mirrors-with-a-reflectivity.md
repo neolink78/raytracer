@@ -59,7 +59,7 @@ For the interface, alternatives considered:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Consequences
 

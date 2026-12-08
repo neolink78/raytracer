@@ -80,7 +80,7 @@ Alternatives considered for reading OBJ:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Consequences
 
