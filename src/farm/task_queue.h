@@ -9,9 +9,9 @@ class TaskQueue {
   public:
     explicit TaskQueue(int count);
 
-    bool take(int& id);
+    bool take(int& id, int& attempt);
     bool complete(int id);
-    void giveBack(int id);
+    void giveBack(int id, int attempt);
 
     int done() const;
     int total() const;
@@ -26,5 +26,6 @@ class TaskQueue {
     std::condition_variable _changed;
     std::deque<int> _waiting;
     std::vector<State> _states;
+    std::vector<int> _attempts;
     int _doneCount = 0;
 };
