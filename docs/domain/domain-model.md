@@ -5,6 +5,9 @@ First model of the ray tracer, built from the client's explanation of ray tracin
 
 ## How the renderer works
 
+A scene file (JSON, in the partner studio's format) describes the picture's size, the camera and
+the scene.
+
 For each pixel of the image, the camera casts one ray from the eye through the pixel
 (*backward tracing*). The scene finds the nearest shape the ray hits (a sphere, a plane, a triangle
 or a mesh of triangles read from an OBJ file). The
@@ -65,6 +68,9 @@ classDiagram
     class Scene {
         direction to the sun
     }
+    class SceneFile {
+        picture width and height
+    }
     class Camera {
         eye
         screen centre
@@ -94,6 +100,8 @@ classDiagram
     Mesh ..|> Shape : is a
     Mesh "1" --> "*" Triangle : made of
     ObjReader ..> Mesh : builds from an OBJ file
+    SceneFile "1" --> "1" Camera : gives
+    SceneFile "1" --> "1" Scene : gives
     Shape "1" --> "1" Material : has
     Ray "*" --> "0..1" Hit : nearest
     Hit --> Material : carries
@@ -130,6 +138,7 @@ sun, or the background colour.
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour, a reflectivity (0 matte, 1 perfect mirror) | the colour seen for a normal and a light: max(0, N·L) × colour |
 | Scene  | the shapes, the direction to the sun, how many times a ray may bounce | the nearest hit of a ray among all shapes     |
+| SceneFile | the picture's width and height, the camera, the scene | read from a JSON file (through nlohmann/json); its meshes are read by the OBJ reader |
 | Camera | the eye, the screen centre and width | the ray through a given pixel: D = pixel − eye; render a scene to an image |
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
 | ImageSaver | nothing: it is a role           | save an image to a file                        |
@@ -160,3 +169,5 @@ Later decisions that shaped the model:
 | Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
 | How is a model made and read? *(proposed)*  | A `Mesh` of triangles, read by our own OBJ reader (`v` and `f` only) | [0020](../adr/0020-mesh-read-from-obj.md) |
 | How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0019](../adr/0019-mirrors-with-a-reflectivity.md) |
+| How do we read JSON? *(proposed)*           | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
+| Where does the scene come from? *(proposed)* | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
