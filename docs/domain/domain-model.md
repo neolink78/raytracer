@@ -48,6 +48,7 @@ classDiagram
     }
     class Material {
         colour
+        reflectivity
     }
     class Hit {
         t
@@ -108,15 +109,15 @@ sun, or the background colour.
 
 | Thing  | Knows                               | Can be asked                                   |
 |--------|-------------------------------------|------------------------------------------------|
-| Vector | x, y, z                             | add, subtract, scale, dot, cross, length, normalised |
+| Vector | x, y, z                             | add, subtract, scale, dot, cross, length, normalised, reflected (the direction after a bounce) |
 | Ray    | an origin, a direction              | the point at distance t: P(t) = O + t·D; a hit counts only for t > 0 |
 | Shape  | nothing: it is a role (sphere, plane, triangle) | the nearest hit of a ray in front of its origin, or nothing |
 | Sphere | a centre, a radius, a material      | where a ray hits it: t, point, unit normal      |
 | Plane  | a point, a unit normal, a material  | where a ray hits it: t, point, unit normal      |
 | Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal |
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
-| Material | a colour                          | the colour seen for a normal and a light: max(0, N·L) × colour |
-| Scene  | the shapes, the direction to the sun | the nearest hit of a ray among all shapes     |
+| Material | a colour, a reflectivity (0 matte, 1 perfect mirror) | the colour seen for a normal and a light: max(0, N·L) × colour |
+| Scene  | the shapes, the direction to the sun, how many times a ray may bounce | the nearest hit of a ray among all shapes     |
 | Camera | the eye, the screen centre and width | the ray through a given pixel: D = pixel − eye; render a scene to an image |
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
 | ImageSaver | nothing: it is a role           | save an image to a file                        |
@@ -145,3 +146,4 @@ Later decisions that shaped the model:
 | How does a ray hit a triangle?              | A new `Shape`, with Möller-Trumbore; corners clockwise from the eye face it | [0014](../adr/0014-triangle-with-moller-trumbore.md) |
 | How do we write JPEG files?                 | stb_image_write, behind `ImageSaver`      | [0015](../adr/0015-jpeg-with-stb-image-write.md) |
 | Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
+| How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0017](../adr/0017-mirrors-with-a-reflectivity.md) |
