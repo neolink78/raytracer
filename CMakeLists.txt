@@ -37,6 +37,18 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
+# nlohmann/json reads our scene files (ADR 0021). It is header-only and pinned to a release: we
+# fetch the release's archive (about 100 KB) instead of cloning the repository (about 190 MB), and
+# the hash checks that the archive is the one we chose. SYSTEM keeps our warning flags away from
+# its code.
+FetchContent_Declare(
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+    URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+    SYSTEM
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 find_package(Threads REQUIRED)
 
 # The code lives in a library so that both the program and the tests use it
@@ -54,13 +66,14 @@ add_library(raytracer_core
     src/material/material.cpp
     src/model/obj_reader.cpp
     src/scene/scene.cpp
+    src/scenefile/scene_file.cpp
     src/output/png_saver.cpp
     src/output/jpeg_saver.cpp
     src/farm/tiles.cpp
     src/farm/task_queue.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PUBLIC Threads::Threads PRIVATE raytracer_warnings lodepng stb)
+target_link_libraries(raytracer_core PUBLIC Threads::Threads PRIVATE raytracer_warnings lodepng stb nlohmann_json::nlohmann_json)
 
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
