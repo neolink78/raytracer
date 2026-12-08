@@ -276,6 +276,19 @@ TEST_CASE("a scene file with a value of the wrong kind is refused") {
     REQUIRE_THROWS_AS(read(text), std::runtime_error);
 }
 
+TEST_CASE("objects that are not a list are refused") {
+    SECTION("an empty JSON object") {
+        std::string text = documentOf(image, camera, reflections, ambient, background, sun,
+                                      R"("objects": {})");
+        REQUIRE_THROWS_AS(read(text), std::runtime_error);
+    }
+    SECTION("objects given by name") {
+        std::string text = documentOf(image, camera, reflections, ambient, background, sun,
+                                      R"("objects": { "ball": )" + ball + "}");
+        REQUIRE_THROWS_AS(read(text), std::runtime_error);
+    }
+}
+
 TEST_CASE("a picture without pixels is refused") {
     std::string emptyImage = R"("image": { "width": 0, "height": 2 })";
     std::string text =
