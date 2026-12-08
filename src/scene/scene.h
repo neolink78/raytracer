@@ -23,7 +23,7 @@ class Scene {
     Colour background() const;
     void setBackground(const Colour& background);
 
-    // How many times a ray may bounce off a polished surface (ADR 0017); 0 by default.
+    // How many times a ray may bounce off a polished surface (ADR 0019); 0 by default.
     int reflections() const;
     void setReflections(int reflections);
 

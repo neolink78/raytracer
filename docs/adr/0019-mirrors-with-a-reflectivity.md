@@ -1,4 +1,4 @@
-# 17. Mirrors: a reflectivity on `Material`, and `trace` follows the bounce
+# 19. Mirrors: a reflectivity on `Material`, and `trace` follows the bounce
 
 ## Context
 
@@ -20,7 +20,8 @@ its own colour with what it reflects. We compared the candidates with the client
 (144, 157, 174) there:
 
 - **Add: own + reflectivity × reflected**: 0.5 × (0.1 + 0.7606) + 0.3 × sky = (0.565, 0.616,
-  0.685), so (144, 157, 174). It matches.
+  0.685). Our savers round to the nearest byte and give (144, 157, 175): within 1 of the client.
+  Truncated, as the client seems to do, it gives (144, 157, 174) exactly.
 - **Blend: (1 − reflectivity) × own + reflectivity × reflected** (as in Scratchapixel): never
   brighter than 1, but it gives (111, 124, 141).
 - **Tint the reflection with the surface's colour** (the "Metal" of *Ray Tracing in One Weekend*):
@@ -36,7 +37,12 @@ For the interface, alternatives considered:
 ## Decision
 
 - `Material` stays one concrete class and gains a reflectivity: `Material(colour, reflectivity)`,
-  0 by default, so every existing material stays matte.
+  0 by default, so every existing material stays matte. This departs from a consequence of
+  ADR 0012 (accepted), which expected an interface for a second kind of material: the maintainer
+  must agree to it. The decision of ADR 0012 itself, a shape *has a* material, does not change.
+- `Hit` keeps its `Material` by value, as before: with no subclasses, nothing is sliced.
+- A mesh (#12) gives the same `Material` to all its triangles, so it gets the reflectivity with no
+  change: the scene file reader (#11) reads `reflectivity` and passes it to this constructor.
 - `Vector::reflected(normal)` gives the direction after the bounce: **R = D − 2 (D·N) N**, for a
   unit normal N. The part of D that goes into the surface is turned back; the part along the
   surface is kept.
@@ -69,5 +75,5 @@ Proposed
   - What does a ray that may not bounce any more see: the surface's own colour (our reading),
     black, or the background?
   - Where does a reflected ray start: how far off the surface, along the normal or the direction?
-  - Are colours clamped to [0, 1], and are bytes rounded or truncated? (0.45 × 255 = 114.75:
-    the client's picture seems to have 114, so it truncates.)
+  - Are colours clamped to [0, 1], and are bytes rounded or truncated? (On the floor, 0.685 × 255
+    = 174.7: we give 175, the client's picture has 174, so it seems to truncate.)

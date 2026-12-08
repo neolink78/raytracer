@@ -5,7 +5,7 @@
 static const double startOffset = 0.000001;
 
 // A shadow ray or a reflected ray starts a little off the surface, on the side of the normal, so
-// that it does not hit the surface it leaves (ADR 0018, ADR 0017).
+// that it does not hit the surface it leaves (ADR 0018, ADR 0019).
 static Ray leaving(const Hit& hit, const Vector& direction) {
     return Ray(hit.point + startOffset * hit.normal, direction);
 }
