@@ -12,7 +12,9 @@ We read the client's files before deciding:
 - Every file holds `#` comments and the lines `mtllib`, `o`, `s`, `usemtl`, `v` (a corner), `vt`
   (texture coordinates), `vn` (normals) and `f` (a face).
 - Faces are written `f 47/1/1 3/2/1 45/3/1`: for each corner, the index of its `v`, its `vt` and
-  its `vn`, counted from 1. No file uses negative indices.
+  its `vn`, counted from 1. No file uses negative indices. The OBJ format allows them
+  (`f -3 -2 -1`: counted back from the last corner read); we do not support them, since the
+  client's files have none.
 - The monkey's and the sphere's faces are triangles; the cube's faces are squares (four corners).
 - Each model is centred on its own origin. The scene file gives a `position` only: no scale and
   no rotation.
@@ -61,8 +63,8 @@ Alternatives considered for reading OBJ:
   - Every other line (`#`, `mtllib`, `o`, `s`, `usemtl`, `vt`, `vn`, and any unknown keyword) is
     skipped. The `.mtl` files are not read.
 - **Errors** throw `std::runtime_error` with the line number: a file that cannot be opened, a face
-  with fewer than 3 corners, an index that is 0, negative or beyond the corners read so far, or a
-  number that cannot be read. A wrong file stops the render loudly instead of drawing a broken
+  with fewer than 3 corners, an index that is 0, negative (not supported, see Context) or beyond
+  the corners read so far, or a number that cannot be read. A wrong file stops the render loudly instead of drawing a broken
   model.
 - **Normals** are the ones `Triangle` computes. The `vn` lines are skipped: on the client's files
   they agree with ours, and smooth shading is not asked.
