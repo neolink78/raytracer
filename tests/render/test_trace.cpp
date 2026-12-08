@@ -143,7 +143,7 @@ TEST_CASE("a surface seen from behind keeps only the ambient light when the sun 
     requireColoursEqual(trace(up, scene), Colour(0.05, 0.05, 0.05));
 }
 
-// Mirrors (ADR 0017). A polished floor at y = −1 (colour 0.5, reflectivity 0.3), the sun straight
+// Mirrors (ADR 0019). A polished floor at y = −1 (colour 0.5, reflectivity 0.3), the sun straight
 // above, no ambient light unless said: lit by the sun, the floor's own colour is 0.5. The ray
 // "down" goes straight down, so it bounces straight up.
 static const Material polishedGrey(Colour(0.5, 0.5, 0.5), 0.3);
@@ -200,6 +200,22 @@ TEST_CASE("a polished surface seen from behind reflects on the side we see") {
     scene.add(std::make_unique<Plane>(Vector(0, -1, 0), Vector(0, 1, 0), polishedGrey));
 
     requireColoursEqual(trace(up, scene), Colour(0.12, 0.18, 0.24));
+}
+
+TEST_CASE("a polished ball shows the red ball it faces, lit by the sun on its curved side") {
+    // The ray goes along z and hits a polished ball (centre z = 5, radius 1) at z = 4, where the
+    // normal is (0, 0, −1): it bounces straight back. Behind the ray's origin, a red ball (centre
+    // z = −5, radius 1) is hit at z = −4, where the normal is (0, 0, 1). The sun is towards
+    // (0.6, 0, 0.8): the red ball gets N·L = 0.8 there, and its path to the sun passes beside the
+    // polished ball. The polished ball faces away from the sun: its own colour is 0.
+    // In all: 0 + 0.3 × 0.8 × (1, 0, 0).
+    Ray alongZ(Vector(0, 0, 0), Vector(0, 0, 1));
+    Scene scene(Vector(0.6, 0, 0.8));
+    scene.setReflections(1);
+    scene.add(std::make_unique<Sphere>(Vector(0, 0, 5), 1, polishedGrey));
+    scene.add(std::make_unique<Sphere>(Vector(0, 0, -5), 1, red));
+
+    requireColoursEqual(trace(alongZ, scene), Colour(0.24, 0, 0));
 }
 
 // Two mirrors face each other: a floor at y = −1 and a ceiling at y = 9, both of colour 0.5 and
