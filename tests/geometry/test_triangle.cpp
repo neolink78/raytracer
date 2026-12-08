@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <array>
 #include <optional>
 
 #include "geometry/triangle.h"
@@ -62,4 +63,12 @@ TEST_CASE("a triangle seen from behind keeps its normal") {
     REQUIRE(hit.has_value());
     REQUIRE_THAT(hit->t, WithinAbs(5, tolerance));
     requireVectorsEqual(hit->normal, Vector(0, 0, -1));
+}
+
+TEST_CASE("a triangle gives back its three corners, so that a mesh can build its box") {
+    std::array<Vector, 3> corners = triangle.corners();
+
+    requireVectorsEqual(corners[0], Vector(0, 0, 5));
+    requireVectorsEqual(corners[1], Vector(0, 2, 5));
+    requireVectorsEqual(corners[2], Vector(2, 0, 5));
 }
