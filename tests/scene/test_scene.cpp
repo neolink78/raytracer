@@ -67,3 +67,16 @@ TEST_CASE("the scene keeps its ambient light and its background") {
     REQUIRE_THAT(scene.ambient(), WithinAbs(0.1, tolerance));
     requireColoursEqual(scene.background(), Colour(0.45, 0.62, 0.85));
 }
+
+TEST_CASE("a new scene lets no ray bounce") {
+    Scene scene(Vector(0, 0, -1));
+
+    REQUIRE(scene.reflections() == 0);
+}
+
+TEST_CASE("the scene keeps how many times a ray may bounce") {
+    Scene scene(Vector(0, 0, -1));
+    scene.setReflections(4);
+
+    REQUIRE(scene.reflections() == 4);
+}
