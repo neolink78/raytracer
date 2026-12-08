@@ -35,6 +35,9 @@ whatever their OS.
 
 - Another scene: `make run SCENE=path/to/set.json`. The format is the partner studio's JSON (ADR 0022).
 - An optimised build: `make PRESET=unix-release run`.
+- The partner studio's first set (1920 × 1080, a monkey of 967 triangles), copied from
+  `client/set-1/` of the RFC repository, with their render `scenes/set-1/set.png` to compare
+  with: `time make PRESET=unix-release run SCENE=scenes/set-1/set.json`.
 
 The same thing with CMake directly:
 
