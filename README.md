@@ -27,19 +27,21 @@ whatever their OS.
 | Command      | What it does                             |
 |--------------|------------------------------------------|
 | `make build` | configure and compile (`build/unix-debug`) |
-| `make run`   | build, then run the program              |
+| `make run`   | build, then render a scene file          |
 | `make test`  | build, then run the tests                |
 | `make clean` | delete the build folder                  |
 
-`make run` renders a red ball and a blue triangle lit by the sun on a grey floor to `image.jpg` (400×300, at the project root), and `make test` ends with `100% tests passed`.
-Use `make PRESET=unix-release run` for an optimised build.
+`make run` renders the scene file `scenes/demo.json` to `image.jpg` (at the project root): a red ball and a blue triangle lit by the sun on a polished grey floor, under a blue sky. `make test` ends with `100% tests passed`.
+
+- Another scene: `make run SCENE=path/to/set.json`. The format is the partner studio's JSON (ADR 0022).
+- An optimised build: `make PRESET=unix-release run`.
 
 The same thing with CMake directly:
 
 ```sh
 cmake --preset unix-debug          # configure
 cmake --build --preset unix-debug  # compile
-./build/unix-debug/raytracer       # run
+./build/unix-debug/raytracer scenes/demo.json  # run
 ctest --preset unix-debug          # test (CTest does not compile: build first)
 ```
 
@@ -89,6 +91,7 @@ Run a single test: `./build/unix-debug/tests/raytracer_tests "a + b sums two vec
 .devcontainer/   dev container (Dockerfile + config)
 src/             program code: main.cpp + one folder per concept (math/, ...)
 tests/           Catch2 tests, same folders as src/
+scenes/          scene files (JSON) and their models (OBJ)
 docs/adr/        architecture decision records
 docs/domain/     domain model
 docs/discovery/  discovery report (milestone m0)

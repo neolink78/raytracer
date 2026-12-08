@@ -1,4 +1,5 @@
 PRESET ?= unix-debug
+SCENE ?= scenes/demo.json
 
 .PHONY: build run test clean
 
@@ -7,7 +8,7 @@ build:
 	cmake --build --preset $(PRESET)
 
 run: build
-	./build/$(PRESET)/raytracer
+	./build/$(PRESET)/raytracer $(SCENE)
 
 test: build
 	ctest --preset $(PRESET)

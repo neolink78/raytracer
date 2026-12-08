@@ -1,0 +1,6 @@
+# A model of one triangle, drawn around its own origin. Its corners are clockwise as seen from
+# the eye, so it faces the eye (ADR 0014).
+v -0.75 -1.5 0
+v 0 1.5 0
+v 0.75 -1.5 0
+f 1 2 3
