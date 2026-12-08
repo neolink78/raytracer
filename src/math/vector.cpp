@@ -31,4 +31,9 @@ double Vector::length() const { return std::sqrt(dot(*this)); }
 
 Vector Vector::normalised() const { return (1.0 / length()) * (*this); }
 
+Vector Vector::reflected(const Vector& normal) const {
+    double intoSurface = dot(normal);
+    return *this - 2.0 * intoSurface * normal;
+}
+
 Vector operator*(double t, const Vector& v) { return Vector(t * v.x(), t * v.y(), t * v.z()); }
