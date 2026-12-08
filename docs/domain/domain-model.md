@@ -6,7 +6,8 @@ First model of the ray tracer, built from the client's explanation of ray tracin
 ## How the renderer works
 
 For each pixel of the image, the camera casts one ray from the eye through the pixel
-(*backward tracing*). The scene finds the nearest shape the ray hits (a sphere, a plane or a triangle). The
+(*backward tracing*). The scene finds the nearest shape the ray hits (a sphere, a plane, a triangle
+or a mesh of triangles read from an OBJ file). The
 material of that shape gives the pixel its colour, lit by the sun with Lambert's law:
 brightness = max(0, N·L). If the ray hits nothing, the pixel takes the background colour (black
 for now). The finished image is then saved to a file by an image saver (JPEG for `make run`, PNG also available).
@@ -46,6 +47,12 @@ classDiagram
         corners a, b, c
         normal
     }
+    class Mesh {
+        triangles
+    }
+    class ObjReader {
+        <<function>>
+    }
     class Material {
         colour
         reflectivity
@@ -84,6 +91,9 @@ classDiagram
     Sphere ..|> Shape : is a
     Plane ..|> Shape : is a
     Triangle ..|> Shape : is a
+    Mesh ..|> Shape : is a
+    Mesh "1" --> "*" Triangle : made of
+    ObjReader ..> Mesh : builds from an OBJ file
     Shape "1" --> "1" Material : has
     Ray "*" --> "0..1" Hit : nearest
     Hit --> Material : carries
@@ -115,6 +125,8 @@ sun, or the background colour.
 | Sphere | a centre, a radius, a material      | where a ray hits it: t, point, unit normal      |
 | Plane  | a point, a unit normal, a material  | where a ray hits it: t, point, unit normal      |
 | Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal |
+| Mesh   | its triangles (a model, such as the studio's monkey) | the nearest hit among its triangles; how many triangles it holds |
+| OBJ reader | the OBJ lines a model needs: corners (`v`) and faces (`f`) | the mesh of a file, moved to a position, with one material |
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour, a reflectivity (0 matte, 1 perfect mirror) | the colour seen for a normal and a light: max(0, N·L) × colour |
 | Scene  | the shapes, the direction to the sun, how many times a ray may bounce | the nearest hit of a ray among all shapes     |
@@ -146,4 +158,5 @@ Later decisions that shaped the model:
 | How does a ray hit a triangle?              | A new `Shape`, with Möller-Trumbore; corners clockwise from the eye face it | [0014](../adr/0014-triangle-with-moller-trumbore.md) |
 | How do we write JPEG files?                 | stb_image_write, behind `ImageSaver`      | [0015](../adr/0015-jpeg-with-stb-image-write.md) |
 | Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
+| How is a model made and read? *(proposed)*  | A `Mesh` of triangles, read by our own OBJ reader (`v` and `f` only) | [0020](../adr/0020-mesh-read-from-obj.md) |
 | How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0019](../adr/0019-mirrors-with-a-reflectivity.md) |
