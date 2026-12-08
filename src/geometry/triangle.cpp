@@ -34,3 +34,5 @@ std::optional<Hit> Triangle::hit(const Ray& ray) const {
     }
     return Hit{t, ray.at(t), _normal, _material};
 }
+
+std::array<Vector, 3> Triangle::corners() const { return {_a, _a + _edgeAB, _a + _edgeAC}; }
