@@ -17,6 +17,8 @@ class Vector {
     Vector cross(const Vector& other) const;
     double length() const;
     Vector normalised() const;
+    // Gives this direction after it bounces off a surface; normal must be a unit vector.
+    Vector reflected(const Vector& normal) const;
 
   private:
     double _x;
