@@ -105,7 +105,12 @@ static SceneFile sceneFileFrom(const json& document, const std::string& folder) 
     scene.setReflections(reflections);
     scene.setAmbient(document.at("ambient").get<double>());
     scene.setBackground(colourFrom(document.at("background")));
-    for (const json& object : document.at("objects")) {
+    // A JSON object can be walked through too, value by value: it must be refused by hand.
+    const json& objects = document.at("objects");
+    if (!objects.is_array()) {
+        throw wrongFile("'objects' must be a list");
+    }
+    for (const json& object : objects) {
         scene.add(shapeFrom(object, folder));
     }
 

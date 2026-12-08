@@ -52,9 +52,9 @@ Alternatives considered:
   `std::runtime_error` naming the problem. Fields that we do not read (`name`, and any other) are
   ignored.
 - **Values that cannot make a picture are refused** the same way: a `width` or `height` that is
-  not a whole number or is below 1, `reflections` that is not a whole number or is below 0, a
-  `reflectivity` outside 0 to 1 (ADR 0019), a `sun.direction` or a plane's `normal` of (0, 0, 0),
-  and a sphere's `radius` that is not above 0.
+  not a whole number or is below 1, `objects` that is not a list, `reflections` that is not a
+  whole number or is below 0, a `reflectivity` outside 0 to 1 (ADR 0019), a `sun.direction` or a
+  plane's `normal` of (0, 0, 0), and a sphere's `radius` that is not above 0.
 - **A mesh** is read with `loadObj(path, position, material)` (ADR 0020). Its `obj` path is
   followed from the folder of the scene file, not from the folder the program is started in: a set
   can be moved or rendered from anywhere. An OBJ file that is missing or wrong stops the reading
