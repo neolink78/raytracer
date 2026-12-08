@@ -23,6 +23,10 @@ class Scene {
     Colour background() const;
     void setBackground(const Colour& background);
 
+    // How many times a ray may bounce off a polished surface (ADR 0019); 0 by default.
+    int reflections() const;
+    void setReflections(int reflections);
+
     void add(std::unique_ptr<Shape> shape);
     std::optional<Hit> nearestHit(const Ray& ray) const;
 
@@ -30,5 +34,6 @@ class Scene {
     Vector _toLight;
     double _ambient;
     Colour _background;
+    int _reflections;
     std::vector<std::unique_ptr<Shape>> _shapes;
 };

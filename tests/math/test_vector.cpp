@@ -77,3 +77,16 @@ TEST_CASE("cross of two parallel vectors is the zero vector") {
 TEST_CASE("cross uses every component") {
     requireVectorsEqual(Vector(2, 3, 4).cross(Vector(5, 6, 7)), Vector(-3, 6, -3));
 }
+
+TEST_CASE("a direction bounces off a floor like a ball: down becomes up") {
+    // Going right and down onto a floor whose normal points up: it leaves going right and up.
+    requireVectorsEqual(Vector(1, -1, 0).reflected(Vector(0, 1, 0)), Vector(1, 1, 0));
+}
+
+TEST_CASE("a direction straight into a surface bounces straight back") {
+    requireVectorsEqual(Vector(0, 0, 2).reflected(Vector(0, 0, -1)), Vector(0, 0, -2));
+}
+
+TEST_CASE("a direction parallel to a surface does not change") {
+    requireVectorsEqual(Vector(3, 0, 4).reflected(Vector(0, 1, 0)), Vector(3, 0, 4));
+}
