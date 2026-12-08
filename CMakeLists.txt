@@ -78,7 +78,12 @@ target_link_libraries(raytracer_core PUBLIC Threads::Threads PRIVATE raytracer_w
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
 
-add_custom_target(run COMMAND raytracer DEPENDS raytracer USES_TERMINAL)
+# The run target renders our demo scene (ADR 0022); make run can choose another with SCENE=...
+add_custom_target(run
+    COMMAND raytracer ${CMAKE_SOURCE_DIR}/scenes/demo.json
+    DEPENDS raytracer
+    USES_TERMINAL
+)
 
 option(RAYTRACER_BUILD_TESTS "Build the tests" ON)
 if(RAYTRACER_BUILD_TESTS)
