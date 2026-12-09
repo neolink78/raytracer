@@ -1,12 +1,12 @@
 #include "farm/task_queue.h"
 
-TaskQueue::TaskQueue(int count) : _states(count, State::Waiting) {
+TaskQueue::TaskQueue(int count) : _states(count, State::Waiting), _attempts(count, 0) {
     for (int id = 0; id < count; id++) {
         _waiting.push_back(id);
     }
 }
 
-bool TaskQueue::take(int& id) {
+bool TaskQueue::take(int& id, int& attempt) {
     std::unique_lock<std::mutex> lock(_mutex);
     while (true) {
         while (!_waiting.empty() && _states[_waiting.front()] == State::Done) {
@@ -16,6 +16,8 @@ bool TaskQueue::take(int& id) {
             id = _waiting.front();
             _waiting.pop_front();
             _states[id] = State::Taken;
+            _attempts[id]++;
+            attempt = _attempts[id];
             return true;
         }
         if (_doneCount == static_cast<int>(_states.size())) {
@@ -38,9 +40,9 @@ bool TaskQueue::complete(int id) {
     return true;
 }
 
-void TaskQueue::giveBack(int id) {
+void TaskQueue::giveBack(int id, int attempt) {
     std::lock_guard<std::mutex> lock(_mutex);
-    if (!exists(id) || _states[id] != State::Taken) {
+    if (!exists(id) || _states[id] != State::Taken || attempt != _attempts[id]) {
         return;
     }
     _states[id] = State::Waiting;

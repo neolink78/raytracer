@@ -39,7 +39,7 @@ Options considered:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Consequences
 
