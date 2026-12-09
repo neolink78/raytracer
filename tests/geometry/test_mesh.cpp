@@ -78,3 +78,23 @@ TEST_CASE("a ray through the gap between two triangles misses the mesh") {
 
     REQUIRE_FALSE(mesh.hit(ray).has_value());
 }
+
+TEST_CASE("a ray that passes beside the box around a mesh misses the mesh") {
+    // The triangles fill x from 0 to 6, y from 0 to 2, z from 5 to 8: y = 3 is above them all.
+    Mesh mesh({nearTriangle, farTriangle, rightTriangle});
+    Ray ray(Vector(1, 3, 0), Vector(0, 0, 1));
+
+    REQUIRE_FALSE(mesh.hit(ray).has_value());
+}
+
+TEST_CASE("a ray from behind a mesh hits the triangle nearest to it") {
+    // A ray along −z from z = 10 enters the box at z = 8 and meets the far triangle first.
+    Mesh mesh({nearTriangle, farTriangle});
+    Ray ray(Vector(0.5, 0.5, 10), Vector(0, 0, -1));
+
+    std::optional<Hit> hit = mesh.hit(ray);
+
+    REQUIRE(hit.has_value());
+    REQUIRE_THAT(hit->t, WithinAbs(2, tolerance));
+    requireColoursEqual(hit->material.colour(), Colour(1, 0, 0));
+}

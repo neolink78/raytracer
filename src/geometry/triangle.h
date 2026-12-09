@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <optional>
 
 #include "geometry/hit.h"
@@ -15,6 +16,9 @@ class Triangle : public Shape {
     Triangle(const Vector& a, const Vector& b, const Vector& c, const Material& material);
 
     std::optional<Hit> hit(const Ray& ray) const override;
+
+    // The corners a, b and c, so that a mesh can build the box around its triangles (ADR 0023).
+    std::array<Vector, 3> corners() const;
 
   private:
     Vector _a;

@@ -52,6 +52,11 @@ classDiagram
     }
     class Mesh {
         triangles
+        box
+    }
+    class Box {
+        smallest corner
+        largest corner
     }
     class ObjReader {
         <<function>>
@@ -99,6 +104,7 @@ classDiagram
     Triangle ..|> Shape : is a
     Mesh ..|> Shape : is a
     Mesh "1" --> "*" Triangle : made of
+    Mesh "1" --> "1" Box : tests first
     ObjReader ..> Mesh : builds from an OBJ file
     SceneFile "1" --> "1" Camera : gives
     SceneFile "1" --> "1" Scene : gives
@@ -132,8 +138,9 @@ sun, or the background colour.
 | Shape  | nothing: it is a role (sphere, plane, triangle) | the nearest hit of a ray in front of its origin, or nothing |
 | Sphere | a centre, a radius, a material      | where a ray hits it: t, point, unit normal      |
 | Plane  | a point, a unit normal, a material  | where a ray hits it: t, point, unit normal      |
-| Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal |
-| Mesh   | its triangles (a model, such as the studio's monkey) | the nearest hit among its triangles; how many triangles it holds |
+| Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal; its corners |
+| Mesh   | its triangles (a model, such as the studio's monkey), the box around them | the nearest hit among its triangles, testing none if the ray misses the box; how many triangles it holds |
+| Box    | its smallest and largest corners, faces parallel to the axes | whether a ray meets it in front of its origin (yes or no, no hit) |
 | OBJ reader | the OBJ lines a model needs: corners (`v`) and faces (`f`) | the mesh of a file, moved to a position, with one material |
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour, a reflectivity (0 matte, 1 perfect mirror) | the colour seen for a normal and a light: max(0, N·L) × colour |
@@ -167,7 +174,8 @@ Later decisions that shaped the model:
 | How does a ray hit a triangle?              | A new `Shape`, with Möller-Trumbore; corners clockwise from the eye face it | [0014](../adr/0014-triangle-with-moller-trumbore.md) |
 | How do we write JPEG files?                 | stb_image_write, behind `ImageSaver`      | [0015](../adr/0015-jpeg-with-stb-image-write.md) |
 | Which file does `make run` write?           | `image.jpg`; `PngSaver` stays             | [0016](../adr/0016-make-run-writes-jpeg.md) |
-| How is a model made and read? *(proposed)*  | A `Mesh` of triangles, read by our own OBJ reader (`v` and `f` only) | [0020](../adr/0020-mesh-read-from-obj.md) |
+| How is a model made and read?               | A `Mesh` of triangles, read by our own OBJ reader (`v` and `f` only) | [0020](../adr/0020-mesh-read-from-obj.md) |
 | How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0019](../adr/0019-mirrors-with-a-reflectivity.md) |
-| How do we read JSON? *(proposed)*           | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
-| Where does the scene come from? *(proposed)* | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
+| How do we read JSON?                        | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
+| Where does the scene come from? | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
+| How is a big model drawn fast enough? *(proposed)* | A box around each mesh, tested before its triangles | [0023](../adr/0023-a-box-around-each-mesh.md) |
