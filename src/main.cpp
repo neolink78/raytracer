@@ -14,6 +14,9 @@ int main(int argc, char* argv[]) {
 
     try {
         SceneFile file = loadSceneFile(argv[1]);
+        for (const std::string& warning : file.warnings) {
+            std::cerr << "Warning: " << warning << '\n';
+        }
         Image image = file.camera.render(file.scene, file.width, file.height);
 
         std::string path = "image.jpg";

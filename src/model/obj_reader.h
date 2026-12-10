@@ -9,7 +9,8 @@
 
 // Reads a model in the OBJ format: its corners (v) and its faces (f), as in ADR 0020. Every corner
 // is moved by position, and every triangle gets the material. A face of more than three corners is
-// cut into a fan of triangles. Every other line is skipped. A wrong line throws std::runtime_error
+// cut into a fan of triangles; a negative index counts back from the last corner read (ADR 0025).
+// Every other line is skipped. A wrong line throws std::runtime_error
 // with its line number.
 Mesh readObj(std::istream& in, const Vector& position, const Material& material);
 
