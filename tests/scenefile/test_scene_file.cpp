@@ -44,13 +44,19 @@ static const std::string matteRed = R"("material": { "colour": { "r": 1, "g": 0,
 
 static std::string objects(const std::string& list) { return "\"objects\": [" + list + "]"; }
 
-// A whole scene file made of the given parts.
+// A whole scene file made of the given parts. An empty part is left out, with its comma.
 static std::string documentOf(const std::string& imagePart, const std::string& cameraPart,
                               const std::string& reflectionsPart, const std::string& ambientPart,
                               const std::string& backgroundPart, const std::string& sunPart,
                               const std::string& objectsPart) {
-    return "{" + imagePart + "," + cameraPart + "," + reflectionsPart + "," + ambientPart + "," +
-           backgroundPart + "," + sunPart + "," + objectsPart + "}";
+    std::string text;
+    for (const std::string& part : {imagePart, cameraPart, reflectionsPart, ambientPart,
+                                    backgroundPart, sunPart, objectsPart}) {
+        if (!part.empty()) {
+            text += (text.empty() ? "" : ",") + part;
+        }
+    }
+    return "{" + text + "}";
 }
 
 static std::string documentWith(const std::string& objectList) {
@@ -183,20 +189,105 @@ TEST_CASE("a scene file without objects gives an empty scene") {
     REQUIRE_FALSE(file.scene.nearestHit(Ray(Vector(0, 0, -1), Vector(0, 0, 1))).has_value());
 }
 
-TEST_CASE("fields that we do not read are ignored") {
-    std::string shinyBall = R"({
+TEST_CASE("a field that the format does not know is refused, at any level") {
+    // RFC part 01: a misspelt field would otherwise be lost without a word.
+    std::string list = objects(ball);
+
+    SECTION("at the top of the file") {
+        std::string text = documentOf(image, camera, reflections, ambient, background, sun,
+                                      R"("author": "the studio",)" + list);
+        REQUIRE_THROWS_AS(read(text), std::runtime_error);
+    }
+    SECTION("in a material") {
+        std::string shinyBall = R"({
+          "type": "sphere",
+          "position": { "x": 0, "y": 0, "z": 9 },
+          "radius": 5,
+          "material": { "colour": { "r": 1, "g": 0, "b": 0 }, "reflectivity": 0, "shininess": 8 }
+        })";
+        REQUIRE_THROWS_AS(read(documentWith(shinyBall)), std::runtime_error);
+    }
+    SECTION("a misspelt field of a sphere, the RFC's example") {
+        std::string misspelt = R"({
+          "type": "sphere",
+          "position": { "x": 0, "y": 0, "z": 9 },
+          "radius": 5,
+          "raduis": 1,)" + matteRed + "}";
+        REQUIRE_THROWS_AS(read(documentWith(misspelt)), std::runtime_error);
+    }
+    SECTION("the field of another type of object: a plane has no radius") {
+        std::string roundFloor = R"({
+          "type": "plane",
+          "position": { "x": 0, "y": -1, "z": 0 },
+          "normal": { "x": 0, "y": 1, "z": 0 },
+          "radius": 5,)" + matteRed + "}";
+        REQUIRE_THROWS_AS(read(documentWith(roundFloor)), std::runtime_error);
+    }
+    SECTION("in a vector") {
+        std::string fourSun = R"("sun": { "direction": { "x": 0, "y": -3, "z": 4, "w": 1 } })";
+        REQUIRE_THROWS_AS(
+            read(documentOf(image, camera, reflections, ambient, background, fourSun, list)),
+            std::runtime_error);
+    }
+    SECTION("in a colour") {
+        std::string alphaSky = R"("background": { "r": 0.45, "g": 0.62, "b": 0.85, "a": 1 })";
+        REQUIRE_THROWS_AS(
+            read(documentOf(image, camera, reflections, ambient, alphaSky, sun, list)),
+            std::runtime_error);
+    }
+    SECTION("in the image, the camera and the sun") {
+        std::string deepImage = R"("image": { "width": 4, "height": 2, "depth": 8 })";
+        std::string zoomCamera = R"("camera": {
+          "eye": { "x": 0, "y": 0, "z": -1 },
+          "screenCentre": { "x": 0, "y": 0, "z": 0 },
+          "screenWidth": 4,
+          "zoom": 2
+        })";
+        std::string hotSun = R"("sun": { "direction": { "x": 0, "y": -3, "z": 4 }, "heat": 1 })";
+        REQUIRE_THROWS_AS(
+            read(documentOf(deepImage, camera, reflections, ambient, background, sun, list)),
+            std::runtime_error);
+        REQUIRE_THROWS_AS(
+            read(documentOf(image, zoomCamera, reflections, ambient, background, sun, list)),
+            std::runtime_error);
+        REQUIRE_THROWS_AS(
+            read(documentOf(image, camera, reflections, ambient, background, hotSun, list)),
+            std::runtime_error);
+    }
+}
+
+TEST_CASE("an object may have a name, for people: it must be a string") {
+    // The ball of these tests has the name "ball".
+    REQUIRE_NOTHROW(read(documentWith(ball)));
+
+    std::string numbered = R"({
       "type": "sphere",
+      "name": 7,
       "position": { "x": 0, "y": 0, "z": 9 },
-      "radius": 5,
-      "material": { "colour": { "r": 1, "g": 0, "b": 0 }, "reflectivity": 0, "shininess": 8 }
-    })";
-    std::string text = documentOf(image, camera, reflections, ambient, background, sun,
-                                  R"("author": "the studio",)" + objects(shinyBall));
+      "radius": 5,)" + matteRed + "}";
+    REQUIRE_THROWS_AS(read(documentWith(numbered)), std::runtime_error);
+}
 
-    SceneFile file = read(text);
+TEST_CASE("a field that appears twice in the same object is refused") {
+    SECTION("in a sphere, the RFC's example") {
+        std::string twice = R"({
+          "type": "sphere",
+          "position": { "x": 0, "y": 0, "z": 9 },
+          "radius": 1,
+          "radius": 1,)" + matteRed + "}";
+        REQUIRE_THROWS_AS(read(documentWith(twice)), std::runtime_error);
+    }
+    SECTION("at the top of the file") {
+        std::string twice = R"("ambient": 0.1, "ambient": 0.2)";
+        REQUIRE_THROWS_AS(
+            read(documentOf(image, camera, reflections, twice, background, sun, objects(ball))),
+            std::runtime_error);
+    }
+}
 
-    REQUIRE(file.width == 4);
-    REQUIRE(file.scene.nearestHit(Ray(Vector(0, 0, -1), Vector(0, 0, 1))).has_value());
+TEST_CASE("the same field in two different objects is not a repeat") {
+    // Every vector has its own x, y and z, and both objects have a type and a position.
+    REQUIRE_NOTHROW(read(documentWith(ball + "," + floorPlane)));
 }
 
 TEST_CASE("a scene file that is not JSON is refused") {
@@ -206,8 +297,7 @@ TEST_CASE("a scene file that is not JSON is refused") {
 
 TEST_CASE("a scene file with a missing field is refused") {
     std::string list = objects(ball);
-    // An empty part would leave two commas, which is not JSON: a field we do not read stands in.
-    std::string nothing = R"("nothing": 0)";
+    std::string nothing;
 
     SECTION("no image") {
         std::string text = documentOf(nothing, camera, reflections, ambient, background, sun, list);
@@ -410,4 +500,167 @@ TEST_CASE("loadSceneFile throws when the file cannot be opened") {
         (std::filesystem::temp_directory_path() / "no_such_folder" / "set.json").string();
 
     REQUIRE_THROWS_AS(loadSceneFile(path), std::runtime_error);
+}
+
+static std::string documentOfVersion(const std::string& versionPart, const std::string& extra = "") {
+    return "{" + versionPart + "," + extra + image + "," + camera + "," + reflections + "," +
+           ambient + "," + background + "," + sun + "," + objects(ball) + "}";
+}
+
+TEST_CASE("a scene file of version 1.0, or with no version, is read") {
+    // RFC part 01: a file without a version follows "1.0", like the client's set-1/set.json.
+    SceneFile file = read(documentOfVersion(R"("version": "1.0")"));
+
+    REQUIRE(file.width == 4);
+    REQUIRE(file.warnings.empty());
+    REQUIRE(read(documentWith(ball)).warnings.empty());
+}
+
+TEST_CASE("a scene file of an unknown major version is refused") {
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "2.0")")), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "0.9")")), std::runtime_error);
+}
+
+TEST_CASE("a version that is not a string MAJOR.MINOR is refused") {
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": 1.0)")), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "1")")), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "1.")")), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "1.0.2")")), std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "one.zero")")), std::runtime_error);
+}
+
+TEST_CASE("in a file of a newer minor version, an unknown field is ignored, with a warning") {
+    // The RFC's example: version "1.3" adds a field "fog" that a 1.0 reader does not know.
+    SceneFile file = read(documentOfVersion(R"("version": "1.3")", R"("fog": 0.2,)"));
+
+    REQUIRE(file.width == 4);
+    REQUIRE(file.warnings.size() == 1);
+    REQUIRE(file.warnings[0].find("fog") != std::string::npos);
+}
+
+TEST_CASE("in a file of version 1.0, the same unknown field is refused") {
+    REQUIRE_THROWS_AS(read(documentOfVersion(R"("version": "1.0")", R"("fog": 0.2,)")),
+                      std::runtime_error);
+}
+
+TEST_CASE("a newer minor version does not let an unknown type of object in") {
+    std::string cone = R"({
+      "type": "cone",
+      "position": { "x": 0, "y": 0, "z": 9 },)" + matteRed + "}";
+    std::string text = R"({ "version": "1.3",)" + image + "," + camera + "," + reflections +
+                       "," + ambient + "," + background + "," + sun + "," + objects(cone) + "}";
+
+    REQUIRE_THROWS_AS(read(text), std::runtime_error);
+}
+
+TEST_CASE("a colour component outside 0 to 1 is refused, not clamped") {
+    std::string list = objects(ball);
+    std::string brightSky = R"("background": { "r": 1.2, "g": 0.62, "b": 0.85 })";
+    std::string darkSky = R"("background": { "r": 0.45, "g": -0.1, "b": 0.85 })";
+    std::string overRed = R"({
+      "type": "sphere",
+      "position": { "x": 0, "y": 0, "z": 9 },
+      "radius": 5,
+      "material": { "colour": { "r": 1, "g": 0, "b": 255 }, "reflectivity": 0 }
+    })";
+
+    REQUIRE_THROWS_AS(read(documentOf(image, camera, reflections, ambient, brightSky, sun, list)),
+                      std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOf(image, camera, reflections, ambient, darkSky, sun, list)),
+                      std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentWith(overRed)), std::runtime_error);
+    // 0 and 1 are allowed: the matte red material is (1, 0, 0).
+    REQUIRE_NOTHROW(read(documentWith(R"({
+      "type": "sphere",
+      "position": { "x": 0, "y": 0, "z": 9 },
+      "radius": 5,)" + matteRed + "}")));
+}
+
+TEST_CASE("an ambient light outside 0 to 1 is refused") {
+    std::string list = objects(ball);
+    std::string below = R"("ambient": -0.1)";
+    std::string above = R"("ambient": 1.5)";
+    std::string full = R"("ambient": 1)";
+
+    REQUIRE_THROWS_AS(read(documentOf(image, camera, reflections, below, background, sun, list)),
+                      std::runtime_error);
+    REQUIRE_THROWS_AS(read(documentOf(image, camera, reflections, above, background, sun, list)),
+                      std::runtime_error);
+    REQUIRE_NOTHROW(read(documentOf(image, camera, reflections, full, background, sun, list)));
+}
+
+static std::string cameraOf(const std::string& eye, const std::string& screenCentre,
+                            const std::string& screenWidth) {
+    return R"("camera": { "eye": )" + eye + R"(, "screenCentre": )" + screenCentre +
+           R"(, "screenWidth": )" + screenWidth + "}";
+}
+
+static SceneFile readWithCamera(const std::string& cameraPart) {
+    return read(
+        documentOf(image, cameraPart, reflections, ambient, background, sun, objects(ball)));
+}
+
+TEST_CASE("a camera that cannot make a picture is refused") {
+    std::string origin = R"({ "x": 0, "y": 0, "z": 0 })";
+    std::string ahead = R"({ "x": 0, "y": 0, "z": 1 })";
+    std::string above = R"({ "x": 0, "y": 5, "z": 0 })";
+    std::string below = R"({ "x": 0, "y": -5, "z": 0 })";
+
+    SECTION("a screen with no width") {
+        REQUIRE_THROWS_AS(readWithCamera(cameraOf(origin, ahead, "0")), std::runtime_error);
+        REQUIRE_THROWS_AS(readWithCamera(cameraOf(origin, ahead, "-1")), std::runtime_error);
+    }
+    SECTION("a screen centred on the eye: the camera looks nowhere") {
+        REQUIRE_THROWS_AS(readWithCamera(cameraOf(origin, origin, "1")), std::runtime_error);
+    }
+    SECTION("a camera that looks straight up or down: a level screen has no meaning") {
+        REQUIRE_THROWS_AS(readWithCamera(cameraOf(origin, above, "1")), std::runtime_error);
+        REQUIRE_THROWS_AS(readWithCamera(cameraOf(origin, below, "1")), std::runtime_error);
+    }
+    SECTION("a camera that looks up at an angle is fine") {
+        std::string upAhead = R"({ "x": 0, "y": 5, "z": 1 })";
+        REQUIRE_NOTHROW(readWithCamera(cameraOf(origin, upAhead, "1")));
+    }
+}
+
+TEST_CASE("a whole number may be written with a decimal point") {
+    // RFC part 01: every number is a double, and an integer field holds a whole number: 4.0 is 4.
+    std::string pointImage = R"("image": { "width": 4.0, "height": 2.0 })";
+    std::string pointReflections = R"("reflections": 4.0)";
+
+    SceneFile file = read(documentOf(pointImage, camera, pointReflections, ambient, background,
+                                     sun, objects(ball)));
+
+    REQUIRE(file.width == 4);
+    REQUIRE(file.height == 2);
+    REQUIRE(file.scene.reflections() == 4);
+}
+
+static std::string meshAt(const std::string& obj) {
+    return R"({
+      "type": "mesh",
+      "obj": ")" + obj + R"(",
+      "position": { "x": 10, "y": 0, "z": 5 },)" + matteRed + "}";
+}
+
+TEST_CASE("a model path that leaves the scene's folder is refused, even if the file is there") {
+    std::string folder = folderWithATriangleModel("test_scene_file_paths");
+    std::string absolute = (std::filesystem::path(folder) / "models" / "triangle.obj").string();
+
+    SECTION("an absolute path") {
+        REQUIRE_THROWS_AS(read(documentWith(meshAt(absolute)), folder), std::runtime_error);
+    }
+    SECTION("a Windows path with a drive, the RFC's example") {
+        REQUIRE_THROWS_AS(read(documentWith(meshAt("C:/models/triangle.obj")), folder),
+                          std::runtime_error);
+    }
+    SECTION("a .. folder, even one that comes back into the scene's folder") {
+        REQUIRE_THROWS_AS(read(documentWith(meshAt("../models/triangle.obj")), folder),
+                          std::runtime_error);
+        REQUIRE_THROWS_AS(read(documentWith(meshAt("models/../models/triangle.obj")), folder),
+                          std::runtime_error);
+    }
+    SECTION("a relative path below the scene's folder is fine") {
+        REQUIRE_NOTHROW(read(documentWith(meshAt("models/triangle.obj")), folder));
+    }
 }

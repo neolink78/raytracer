@@ -79,6 +79,19 @@ target_link_libraries(raytracer_core PUBLIC Threads::Threads PRIVATE raytracer_w
 add_executable(raytracer src/main.cpp)
 target_link_libraries(raytracer PRIVATE raytracer_core raytracer_warnings)
 
+# The worker of the farm talks to the controller with POSIX sockets (ADR 0026): it is not built on
+# Windows, where the client does not run it.
+if(NOT WIN32)
+    target_sources(raytracer_core PRIVATE
+        src/net/connection.cpp
+        src/protocol/frame.cpp
+        src/protocol/message.cpp
+        src/worker/worker.cpp
+    )
+    add_executable(worker src/worker_main.cpp)
+    target_link_libraries(worker PRIVATE raytracer_core raytracer_warnings)
+endif()
+
 # The run target renders our demo scene (ADR 0022); make run can choose another with SCENE=...
 add_custom_target(run
     COMMAND raytracer ${CMAKE_SOURCE_DIR}/scenes/demo.json

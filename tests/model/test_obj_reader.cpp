@@ -158,8 +158,9 @@ TEST_CASE("a wrong OBJ text is refused, with its line number") {
     SECTION("index 0: OBJ counts from 1") {
         REQUIRE_THROWS_AS(readText(corners + "f 0 1 2\n"), std::runtime_error);
     }
-    SECTION("a negative index") {
-        REQUIRE_THROWS_AS(readText(corners + "f -1 -2 -3\n"), std::runtime_error);
+    SECTION("a negative index that goes back beyond the first corner") {
+        // Three corners read so far: −1, −2 and −3 name them, −4 names nothing.
+        REQUIRE_THROWS_AS(readText(corners + "f -1 -2 -4\n"), std::runtime_error);
     }
     SECTION("an index beyond the corners read so far") {
         REQUIRE_THROWS_AS(readText(corners + "f 1 2 4\n"), std::runtime_error);
@@ -179,6 +180,50 @@ TEST_CASE("a wrong OBJ text is refused, with its line number") {
     SECTION("the message gives the line") {
         REQUIRE_THROWS_WITH(readText(corners + "f 1 2 4\n"), ContainsSubstring("line 4"));
     }
+}
+
+TEST_CASE("a negative index counts back from the last corner read") {
+    // RFC part 01: −3, −2, −1 are the three corners read so far, so this is the face 1 2 3.
+    Mesh mesh = readText("v 0 0 5\n"
+                         "v 0 2 5\n"
+                         "v 2 0 5\n"
+                         "f -3 -2 -1\n");
+
+    std::optional<Hit> hit = mesh.hit(rayAt(0.5, 0.5));
+
+    REQUIRE(hit.has_value());
+    requireVectorsEqual(hit->point, Vector(0.5, 0.5, 5));
+    requireVectorsEqual(hit->normal, Vector(0, 0, -1));
+}
+
+TEST_CASE("a negative index counts back from the corners read before its face, not after") {
+    // The face −1 −2 −3 is read when only three corners exist: it is the face 3 2 1. The corner
+    // after it, far away, plays no part. Seen from the eye, 3 → 2 → 1 turns anticlockwise, so its
+    // normal points away from the eye (ADR 0014): (B − A) × (C − A) = (0, 0, 4).
+    Mesh mesh = readText("v 0 0 5\n"
+                         "v 0 2 5\n"
+                         "v 2 0 5\n"
+                         "f -1 -2 -3\n"
+                         "v 100 100 100\n");
+
+    std::optional<Hit> hit = mesh.hit(rayAt(0.5, 0.5));
+
+    REQUIRE(hit.has_value());
+    requireVectorsEqual(hit->point, Vector(0.5, 0.5, 5));
+    requireVectorsEqual(hit->normal, Vector(0, 0, 1));
+}
+
+TEST_CASE("a fourth number on a corner line is ignored") {
+    // RFC part 01: "v x y z", "a fourth number, if any, is ignored" (OBJ's optional weight).
+    Mesh mesh = readText("v 0 0 5 1\n"
+                         "v 0 2 5 1\n"
+                         "v 2 0 5 1\n"
+                         "f 1 2 3\n");
+
+    std::optional<Hit> hit = mesh.hit(rayAt(0.5, 0.5));
+
+    REQUIRE(hit.has_value());
+    requireVectorsEqual(hit->point, Vector(0.5, 0.5, 5));
 }
 
 TEST_CASE("loadObj reads a model from a file") {

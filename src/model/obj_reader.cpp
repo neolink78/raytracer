@@ -25,7 +25,8 @@ static Vector readCorner(std::istringstream& words, const Vector& position, int 
 }
 
 // One corner of a face, written "v", "v/vt", "v//vn" or "v/vt/vn": only v is read. OBJ counts the
-// corners from 1.
+// corners from 1; a negative index counts back from the last corner read so far: −1 is the last
+// one (RFC part 01, ADR 0025).
 static Vector readFaceCorner(const std::string& word, const std::vector<Vector>& corners,
                              int lineNumber) {
     std::istringstream number(word.substr(0, word.find('/')));
@@ -34,10 +35,12 @@ static Vector readFaceCorner(const std::string& word, const std::vector<Vector>&
     if (!(number >> index) || (number >> extra)) {
         throw wrongLine(lineNumber, "'" + word + "' is not a corner number");
     }
-    if (index < 1 || static_cast<std::size_t>(index) > corners.size()) {
+    int count = static_cast<int>(corners.size());
+    int place = index < 0 ? count + index + 1 : index;
+    if (place < 1 || place > count) {
         throw wrongLine(lineNumber, "there is no corner " + std::to_string(index));
     }
-    return corners[static_cast<std::size_t>(index - 1)];
+    return corners[static_cast<std::size_t>(place - 1)];
 }
 
 Mesh readObj(std::istream& in, const Vector& position, const Material& material) {

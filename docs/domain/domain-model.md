@@ -141,11 +141,11 @@ sun, or the background colour.
 | Triangle | three corners, a material; its unit normal comes from the order of the corners | where a ray hits it: t, point, unit normal; its corners |
 | Mesh   | its triangles (a model, such as the studio's monkey), the box around them | the nearest hit among its triangles, testing none if the ray misses the box; how many triangles it holds |
 | Box    | its smallest and largest corners, faces parallel to the axes | whether a ray meets it in front of its origin (yes or no, no hit) |
-| OBJ reader | the OBJ lines a model needs: corners (`v`) and faces (`f`) | the mesh of a file, moved to a position, with one material |
+| OBJ reader | the OBJ lines a model needs: corners (`v`) and faces (`f`, negative indices counting back) | the mesh of a file, moved to a position, with one material |
 | Hit    | t, the point, the unit normal, the material | (data only)                            |
 | Material | a colour, a reflectivity (0 matte, 1 perfect mirror) | the colour seen for a normal and a light: max(0, N·L) × colour |
 | Scene  | the shapes, the direction to the sun, how many times a ray may bounce | the nearest hit of a ray among all shapes     |
-| SceneFile | the picture's width and height, the camera, the scene | read from a JSON file (through nlohmann/json); its meshes are read by the OBJ reader |
+| SceneFile | the picture's width and height, the camera, the scene, warnings | read from a JSON file in the format of RFC part 01 (through nlohmann/json), refusing unknown, repeated or out-of-range fields; its meshes are read by the OBJ reader |
 | Camera | the eye, the screen centre and width | the ray through a given pixel: D = pixel − eye; render a scene to an image |
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
 | ImageSaver | nothing: it is a role           | save an image to a file; each colour becomes a byte: clamped to [0, 1], × 255, truncated |
@@ -177,6 +177,7 @@ Later decisions that shaped the model:
 | How is a model made and read?               | A `Mesh` of triangles, read by our own OBJ reader (`v` and `f` only) | [0020](../adr/0020-mesh-read-from-obj.md) |
 | How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0019](../adr/0019-mirrors-with-a-reflectivity.md) |
 | How do we read JSON?                        | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
+| What makes a scene file valid? *(proposed)* | Part 01 of the RFC: unknown and repeated fields refused, versions, ranges, model paths | [0025](../adr/0025-scene-files-follow-rfc-part-01.md) |
 | Where does the scene come from? | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
 | How is a big model drawn fast enough? | A box around each mesh, tested before its triangles | [0023](../adr/0023-a-box-around-each-mesh.md) |
 | How does a colour become a byte? | Clamp, × 255, truncate, as RFC part 02 says | [0024](../adr/0024-bytes-are-truncated.md) |
