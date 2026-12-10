@@ -148,7 +148,7 @@ sun, or the background colour.
 | SceneFile | the picture's width and height, the camera, the scene | read from a JSON file (through nlohmann/json); its meshes are read by the OBJ reader |
 | Camera | the eye, the screen centre and width | the ray through a given pixel: D = pixel − eye; render a scene to an image |
 | Image  | a width, a height, a colour per pixel | the colour of a pixel; set it                 |
-| ImageSaver | nothing: it is a role           | save an image to a file                        |
+| ImageSaver | nothing: it is a role           | save an image to a file; each colour becomes a byte: clamped to [0, 1], × 255, truncated |
 | PngSaver | how to write PNG (through LodePNG) | save an image as a PNG file                   |
 | JpegSaver | how to write JPEG (through stb_image_write) | save an image as a JPEG file          |
 | Colour | r, g, b between 0 and 1             | its r, g, b; scaled by a number                |
@@ -178,4 +178,5 @@ Later decisions that shaped the model:
 | How does a mirror get its colour?           | `Material` has a reflectivity; `trace` adds reflectivity × what the bounce sees | [0019](../adr/0019-mirrors-with-a-reflectivity.md) |
 | How do we read JSON?                        | nlohmann/json, only in `scenefile/`       | [0021](../adr/0021-json-with-nlohmann.md) |
 | Where does the scene come from? | A scene file, chosen with `make run SCENE=...` | [0022](../adr/0022-main-reads-a-scene-file.md) |
-| How is a big model drawn fast enough? *(proposed)* | A box around each mesh, tested before its triangles | [0023](../adr/0023-a-box-around-each-mesh.md) |
+| How is a big model drawn fast enough? | A box around each mesh, tested before its triangles | [0023](../adr/0023-a-box-around-each-mesh.md) |
+| How does a colour become a byte? | Clamp, × 255, truncate, as RFC part 02 says | [0024](../adr/0024-bytes-are-truncated.md) |

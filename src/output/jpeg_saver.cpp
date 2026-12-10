@@ -1,7 +1,6 @@
 #include "output/jpeg_saver.h"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <vector>
 
@@ -12,9 +11,10 @@
 // High enough that the smooth shading of our renders shows no blocks (ADR 0015).
 static const int quality = 90;
 
+// Clamp, scale, then truncate: the cast drops the fraction (RFC part 02, ADR 0024).
 static unsigned char toByte(double value) {
     double clamped = std::clamp(value, 0.0, 1.0);
-    return static_cast<unsigned char>(std::lround(clamped * 255));
+    return static_cast<unsigned char>(clamped * 255);
 }
 
 void JpegSaver::save(const Image& image, const std::string& path) const {
