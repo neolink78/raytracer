@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-// This file is the only one that uses nlohmann/json (ADR 0021).
+// nlohmann/json is used here and in src/protocol/ only (ADR 0021, ADR 0026).
 #include <nlohmann/json.hpp>
 
 #include "colour/colour.h"

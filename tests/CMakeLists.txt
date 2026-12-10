@@ -30,6 +30,16 @@ add_executable(raytracer_tests
     farm/test_tiles.cpp
     farm/test_task_queue.cpp
 )
+# The tests of the worker use POSIX sockets, as the worker does (ADR 0026).
+if(NOT WIN32)
+    target_sources(raytracer_tests PRIVATE
+        net/listener.cpp
+        net/test_connection.cpp
+        protocol/test_frame.cpp
+        protocol/test_message.cpp
+        worker/test_worker.cpp
+    )
+endif()
 target_include_directories(raytracer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(raytracer_tests PRIVATE raytracer_core raytracer_warnings lodepng stb Catch2::Catch2WithMain)
 

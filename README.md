@@ -28,6 +28,7 @@ whatever their OS.
 |--------------|------------------------------------------|
 | `make build` | configure and compile (`build/unix-debug`) |
 | `make run`   | build, then render a scene file          |
+| `make worker CONTROLLER=host:port GROUP=name LOGIN=login` | build, then start a worker of the farm (ADR 0026) |
 | `make test`  | build, then run the tests                |
 | `make clean` | delete the build folder                  |
 
