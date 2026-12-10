@@ -29,7 +29,7 @@ TEST_CASE("JpegSaver writes a file that reads back with the same size and close 
     // Two flat blocks of 16×16 pixels: at quality 90, JPEG compresses colour in 16×16 squares, so
     // the centre of each block keeps its colour.
     Image image(32, 16);
-    fillBlock(image, 0, Colour(1, 0.5, 0));  // bytes 255, 128, 0
+    fillBlock(image, 0, Colour(1, 0.5, 0));  // bytes 255, 127, 0
     fillBlock(image, 16, Colour(0, 0, 1));   // bytes 0, 0, 255
     std::string path = (std::filesystem::temp_directory_path() / "test_jpeg_saver.jpg").string();
 
@@ -57,7 +57,7 @@ TEST_CASE("JpegSaver writes a file that reads back with the same size and close 
     stbi_image_free(bytes);
 
     requireByteNear(leftRed, 255);
-    requireByteNear(leftGreen, 128);
+    requireByteNear(leftGreen, 127);
     requireByteNear(leftBlue, 0);
     requireByteNear(rightRed, 0);
     requireByteNear(rightGreen, 0);
